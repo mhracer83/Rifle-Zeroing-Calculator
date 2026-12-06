@@ -25,6 +25,13 @@ const NICE_STEP_THRESHOLDS = Object.freeze([
 const NICE_STEP_MAX_MULTIPLIER = 10;
 const LABEL_OFFSET_PX = { yAxisGap: 6, yAxisBaseline: 4, xAxisFromBottom: 8, lineOfSightAbove: 7 };
 const ZERO_MARKER_RADIUS_PX = 5;
+const CHART_STYLE = Object.freeze({
+  pathWidthPx: 3,
+  markerOutlinePx: 2,
+  vitalStripOpacity: 0.1,
+  lineOfSightOpacity: 0.7,
+  lineOfSightDash: '5 4',
+});
 const PATH_DECIMALS = 1;
 // Samples sit on whole yards; this keeps the last one when the range is fractional.
 const RANGE_ROUNDING_YARDS = 0.5;
@@ -141,7 +148,7 @@ function createRangeLabels(scales, maxRangeYards, tickCount, height) {
 function createLineOfSight(scales) {
   const y = scales.toY(0);
   return [
-    createSvgElement('line', { x1: MARGIN.left, x2: scales.plotRight, y1: y, y2: y, stroke: 'var(--color-ink)', 'stroke-dasharray': '5 4', opacity: 0.7 }),
+    createSvgElement('line', { x1: MARGIN.left, x2: scales.plotRight, y1: y, y2: y, stroke: 'var(--color-ink)', 'stroke-dasharray': CHART_STYLE.lineOfSightDash, opacity: CHART_STYLE.lineOfSightOpacity }),
     createSvgElement(
       'text',
       { x: scales.plotRight, y: y - LABEL_OFFSET_PX.lineOfSightAbove, 'text-anchor': 'end', class: 'chart-label chart-label--ink' },
@@ -159,7 +166,43 @@ function createBulletPath(data, scales) {
   const commands = data.points.map(
     (point, index) => `${index ? 'L' : 'M'}${scales.toX(point.rangeYards).toFixed(PATH_DECIMALS)} ${scales.toY(point.heightIn).toFixed(PATH_DECIMALS)}`,
   );
-  return createSvgElement('path', { d: commands.join(''), fill: 'none', stroke: 'var(--color-accent)', 'stroke-width': 3, 'stroke-linejoin': 'round' });
+  return createSvgElement('path', { d: commands.join(''), fill: 'none', stroke: 'var(--color-accent)', 'stroke-width': CHART_STYLE.pathWidthPx, 'stroke-linejoin': 'round' });
+}
+
+/**
+ * Shaded band of ± half the vital zone around the line of sight.
+ * @param {ChartData} data
+ * @param {ChartScales} scales
+ * @returns {SVGElement}
+ */
+function createVitalStrip(data, scales) {
+  const top = scales.toY(data.vitalRadiusIn);
+  return createSvgElement('rect', {
+    x: MARGIN.left,
+    y: top,
+    width: scales.plotRight - MARGIN.left,
+    height: scales.toY(-data.vitalRadiusIn) - top,
+    fill: 'var(--color-support)',
+    opacity: CHART_STYLE.vitalStripOpacity,
+  });
+}
+
+/**
+ * @param {ChartData} data
+ * @param {ChartScales} scales
+ * @returns {SVGElement[]} Dots where the bullet crosses the line of sight.
+ */
+function createZeroMarkers(data, scales) {
+  return data.zeroCrossingsYards.map((yards) =>
+    createSvgElement('circle', {
+      cx: scales.toX(yards),
+      cy: scales.toY(0),
+      r: ZERO_MARKER_RADIUS_PX,
+      fill: 'var(--color-accent)',
+      stroke: 'var(--color-background)',
+      'stroke-width': CHART_STYLE.markerOutlinePx,
+    }),
+  );
 }
 
 /**
@@ -178,32 +221,12 @@ export function renderTrajectoryChart(svg, data) {
 
   const scales = createScales(data, width, height);
   const ticks = width < COMPACT_WIDTH_PX ? TICK_COUNT.compact : TICK_COUNT.full;
-  const vitalTop = scales.toY(data.vitalRadiusIn);
-  const vitalStrip = createSvgElement('rect', {
-    x: MARGIN.left,
-    y: vitalTop,
-    width: scales.plotRight - MARGIN.left,
-    height: scales.toY(-data.vitalRadiusIn) - vitalTop,
-    fill: 'var(--color-support)',
-    opacity: 0.1,
-  });
-  const zeroMarkers = data.zeroCrossingsYards.map((yards) =>
-    createSvgElement('circle', {
-      cx: scales.toX(yards),
-      cy: scales.toY(0),
-      r: ZERO_MARKER_RADIUS_PX,
-      fill: 'var(--color-accent)',
-      stroke: 'var(--color-background)',
-      'stroke-width': 2,
-    }),
-  );
-
   svg.replaceChildren(
-    vitalStrip,
+    createVitalStrip(data, scales),
     ...createHeightGridlines(scales, ticks.y),
     ...createRangeLabels(scales, data.maxRangeYards, ticks.x, height),
     ...createLineOfSight(scales),
     createBulletPath(data, scales),
-    ...zeroMarkers,
+    ...createZeroMarkers(data, scales),
   );
 }

@@ -29,55 +29,60 @@ const showStatus = (message) => {
   getElement('profile-status').textContent = message;
 };
 
+/** @typedef {{ onValuesChanged: () => void, defaultValues: import('./formInputs.js').FormValues, onBeforeReset: () => void }} ProfileActions */
+
+/** @param {ProfileActions} actions */
+function loadSelectedProfile(actions) {
+  const name = getSelect('saved-profile').value;
+  const values = loadProfiles()[name];
+  if (!values) return;
+  applyFormValues(values);
+  getInput('profile-name').value = name;
+  actions.onValuesChanged();
+}
+
+function saveCurrentProfile() {
+  const nameInput = getInput('profile-name');
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameInput.focus();
+    return;
+  }
+  if (!saveProfile(name, readFormValues())) {
+    showStatus(STORAGE_FAILURE_MESSAGE);
+    return;
+  }
+  renderProfileList(name);
+  showStatus(`Saved “${name}”.`);
+}
+
+function deleteSelectedProfile() {
+  const name = getSelect('saved-profile').value;
+  if (!name) return;
+  if (!deleteProfile(name)) showStatus(STORAGE_FAILURE_MESSAGE);
+  renderProfileList('');
+  getInput('profile-name').value = '';
+}
+
+/** @param {ProfileActions} actions */
+function resetToDefaults(actions) {
+  applyFormValues(actions.defaultValues);
+  actions.onBeforeReset();
+  getSelect('saved-profile').value = '';
+  getInput('profile-name').value = '';
+  showStatus('Back to default values.');
+  actions.onValuesChanged();
+}
+
 /**
  * Wires up saving, loading, deleting and resetting rifle profiles.
- * @param {object} actions
- * @param {() => void} actions.onValuesChanged Called after the form is filled from saved values.
- * @param {import('./formInputs.js').FormValues} actions.defaultValues Values restored by "Start over".
- * @param {() => void} actions.onBeforeReset Clears selections that saved values don't cover.
+ * @param {ProfileActions} actions onValuesChanged runs after the form is refilled; defaultValues are restored by
+ *   "Start over"; onBeforeReset clears selections that saved values don't cover.
  */
-export function setUpProfilesPanel({ onValuesChanged, defaultValues, onBeforeReset }) {
-  const profileSelect = getSelect('saved-profile');
-  const nameInput = getInput('profile-name');
-
-  profileSelect.addEventListener('change', () => {
-    const values = loadProfiles()[profileSelect.value];
-    if (!values) return;
-    applyFormValues(values);
-    nameInput.value = profileSelect.value;
-    onValuesChanged();
-  });
-
-  getButton('save-profile').addEventListener('click', () => {
-    const name = nameInput.value.trim();
-    if (!name) {
-      nameInput.focus();
-      return;
-    }
-    if (!saveProfile(name, readFormValues())) {
-      showStatus(STORAGE_FAILURE_MESSAGE);
-      return;
-    }
-    renderProfileList(name);
-    showStatus(`Saved “${name}”.`);
-  });
-
-  getButton('delete-profile').addEventListener('click', () => {
-    const name = profileSelect.value;
-    if (!name) return;
-    if (!deleteProfile(name)) showStatus(STORAGE_FAILURE_MESSAGE);
-    renderProfileList('');
-    nameInput.value = '';
-  });
-
-  getButton('reset-defaults').addEventListener('click', () => {
-    applyFormValues(defaultValues);
-    onBeforeReset();
-    profileSelect.value = '';
-    nameInput.value = '';
-    showStatus('Back to default values.');
-    onValuesChanged();
-  });
-
+export function setUpProfilesPanel(actions) {
+  getSelect('saved-profile').addEventListener('change', () => loadSelectedProfile(actions));
+  getButton('save-profile').addEventListener('click', saveCurrentProfile);
+  getButton('delete-profile').addEventListener('click', deleteSelectedProfile);
+  getButton('reset-defaults').addEventListener('click', () => resetToDefaults(actions));
   renderProfileList('');
 }

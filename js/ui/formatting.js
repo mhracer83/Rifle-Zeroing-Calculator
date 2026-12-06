@@ -5,12 +5,13 @@
 export const DEAD_ON_TOLERANCE_IN = 0.05;
 const TYPOGRAPHIC_MINUS = '−';
 export const INCH_MARK = '″';
+export const WHOLE_NUMBER_DECIMALS = 0;
 
 /** @param {number} value @returns {string} Absolute value to two decimal places. */
 export const formatMagnitude2 = (value) => Math.abs(value).toFixed(2);
 
 /** @param {number} value @returns {string} Rounded to a whole number. */
-export const formatWhole = (value) => value.toFixed(0);
+export const formatWhole = (value) => value.toFixed(WHOLE_NUMBER_DECIMALS);
 
 /** @param {number} value @returns {boolean} */
 export const isDeadOn = (value) => Math.abs(value) < DEAD_ON_TOLERANCE_IN;

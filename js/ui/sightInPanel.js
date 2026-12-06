@@ -37,6 +37,25 @@ function findExpectedHeightIn(solution, distanceYards) {
 }
 
 /**
+ * Exact turret movement, and where the group should land when zeroing short.
+ * @param {import('../domain/sightIn.js').SightInCorrection} correction
+ * @param {import('../domain/angularUnits.js').Turret} turret
+ * @param {number} expectedHeightIn
+ * @returns {string}
+ */
+function describeCorrection(correction, turret, expectedHeightIn) {
+  const unitLabel = getAngularUnitLabel(turret.unit);
+  const expectedText = expectedHeightIn
+    ? ` · target impact here is ${formatMagnitude2(expectedHeightIn)}${INCH_MARK} ${expectedHeightIn < 0 ? 'low' : 'high'} of aim`
+    : '';
+  return (
+    `${formatMagnitude2(correction.elevationUnits)} ${unitLabel} ${correction.elevationUnits >= 0 ? 'up' : 'down'}, ` +
+    `${formatMagnitude2(correction.windageUnits)} ${unitLabel} ${correction.windageUnits >= 0 ? 'right' : 'left'}` +
+    `${expectedText}. Turn each turret in the direction marked on it.`
+  );
+}
+
+/**
  * @param {import('../domain/zeroSolution.js').ZeroSolution | null} solution Null leaves the panel unchanged.
  * @param {import('../domain/angularUnits.js').Turret} turret
  */
@@ -58,19 +77,10 @@ export function renderSightIn(solution, turret) {
     turret,
   });
 
-  const unitLabel = getAngularUnitLabel(turret.unit);
-  const expectedText = expectedHeightIn
-    ? ` · target impact here is ${formatMagnitude2(expectedHeightIn)}${INCH_MARK} ${expectedHeightIn < 0 ? 'low' : 'high'} of aim`
-    : '';
-  const detail =
-    `${formatMagnitude2(correction.elevationUnits)} ${unitLabel} ${correction.elevationUnits >= 0 ? 'up' : 'down'}, ` +
-    `${formatMagnitude2(correction.windageUnits)} ${unitLabel} ${correction.windageUnits >= 0 ? 'right' : 'left'}` +
-    `${expectedText}. Turn each turret in the direction marked on it.`;
-
   output.replaceChildren(
     `Elevation: ${describeClicks(correction.elevationClicks, 'UP', 'DOWN')}`,
     createElement('br'),
     `Windage: ${describeClicks(correction.windageClicks, 'RIGHT', 'LEFT')}`,
-    createElement('small', { text: detail }),
+    createElement('small', { text: describeCorrection(correction, turret, expectedHeightIn) }),
   );
 }

@@ -3,7 +3,7 @@ import { VELOCITY_SOURCES, computeEffectiveMuzzleVelocity } from '../domain/muzz
 import { getSampleAtYards } from '../domain/trajectoryAnalysis.js';
 import { metersToInches, metersToYards } from '../domain/units.js';
 import { createBold, createElement, getElement } from './dom.js';
-import { INCH_MARK, describeImpact, formatMagnitude2, formatSigned, formatWhole, isDeadOn } from './formatting.js';
+import { INCH_MARK, describeImpact, formatMagnitude2, formatSigned, formatWhole, isDeadOn, WHOLE_NUMBER_DECIMALS } from './formatting.js';
 
 /** @typedef {import('../domain/zeroSolution.js').ZeroSolution} ZeroSolution */
 /** @typedef {import('../domain/zeroSolution.js').RifleInputs} RifleInputs */
@@ -21,7 +21,7 @@ export function renderVelocityNote(inputs) {
   const note = getElement('velocity-note');
   const { velocityFps, adjustmentFps } = computeEffectiveMuzzleVelocity(inputs);
   if (adjustmentFps) {
-    const explanation = ` (${formatSigned(adjustmentFps, 0)} fps for your ${inputs.barrelLengthIn}${INCH_MARK} barrel)`;
+    const explanation = ` (${formatSigned(adjustmentFps, WHOLE_NUMBER_DECIMALS)} fps for your ${inputs.barrelLengthIn}${INCH_MARK} barrel)`;
     note.replaceChildren('Speed used: ', createBold(`${formatWhole(velocityFps)} fps`), explanation);
     return;
   }

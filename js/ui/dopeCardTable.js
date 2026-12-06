@@ -1,7 +1,7 @@
 // @ts-check
 import { getAngularUnitLabel } from '../domain/angularUnits.js';
 import { createElement } from './dom.js';
-import { formatRightLeft, formatSigned, formatUpDown, formatWhole, isDeadOn } from './formatting.js';
+import { formatRightLeft, formatSigned, formatUpDown, formatWhole, isDeadOn, WHOLE_NUMBER_DECIMALS } from './formatting.js';
 
 /** @typedef {import('../domain/dopeCard.js').DopeCardRow} DopeCardRow */
 
@@ -41,7 +41,7 @@ function formatRowCells(row) {
     String(row.rangeYards),
     formatSigned(row.pathIn, PATH_DECIMALS),
     formatUpDown(row.elevationUnits),
-    formatUpDown(row.elevationClicks, 0),
+    formatUpDown(row.elevationClicks, WHOLE_NUMBER_DECIMALS),
     formatUnlessNegligible(row.driftIn, (value) => formatRightLeft(value)),
     formatUnlessNegligible(row.windageUnits, (value) => formatRightLeft(value)),
     formatWhole(row.velocityFps),

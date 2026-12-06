@@ -28,22 +28,24 @@ const NON_CALCULATING_FIELD_IDS = new Set(['cartridge-preset', 'profile-name', '
 const UNEXPECTED_ERROR_MESSAGE = 'Something went wrong. Check your inputs and try again.';
 const EMPTY_RESULT = '—';
 
-/** @type {import('./domain/zeroSolution.js').ZeroSolution | null} */
-let currentSolution = null;
-/** @type {import('./domain/zeroSolution.js').RifleInputs | null} */
-let currentInputs = null;
+/**
+ * Latest calculation, kept so the chart can redraw on resize and the sight-in tool can
+ * update without re-solving the trajectory.
+ * @type {{ solution: import('./domain/zeroSolution.js').ZeroSolution | null, inputs: import('./domain/zeroSolution.js').RifleInputs | null }}
+ */
+const latest = { solution: null, inputs: null };
 
 function drawChart() {
-  renderTrajectoryChart(getSvg('trajectory-chart'), currentSolution && buildChartData(currentSolution));
+  renderTrajectoryChart(getSvg('trajectory-chart'), latest.solution && buildChartData(latest.solution));
 }
 
 function refreshSightIn() {
-  if (currentInputs) renderSightIn(currentSolution, currentInputs.turret);
+  if (latest.inputs) renderSightIn(latest.solution, latest.inputs.turret);
 }
 
 /** @param {string} message */
 function showFailure(message) {
-  currentSolution = null;
+  latest.solution = null;
   renderResultError(message);
   getElement('dope-card').replaceChildren();
   drawChart();
@@ -71,7 +73,7 @@ function renderDopeCardFor(solution, inputs) {
 function recalculate() {
   updateDependentFields();
   const inputs = readRifleInputs();
-  currentInputs = inputs;
+  latest.inputs = inputs;
   renderVelocityNote(inputs);
 
   const solution = calculateZeroSolution(inputs);
@@ -79,7 +81,7 @@ function recalculate() {
     showFailure(solution.message);
     return;
   }
-  currentSolution = solution;
+  latest.solution = solution;
   updateResultDock(inputs.checkRangeYards, renderHeadline(solution, inputs));
   renderStats(solution, inputs);
   renderDopeCardFor(solution, inputs);
