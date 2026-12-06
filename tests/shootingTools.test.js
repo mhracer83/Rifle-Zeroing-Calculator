@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { ANGULAR_UNITS, angularUnitsToClicks, inchesPerAngularUnit } from '../js/domain/angularUnits.js';
+import { CARTRIDGE_PRESETS, MAX_CARTRIDGE_NAME_LENGTH, findCartridgeProblem, upsertCartridge } from '../js/domain/cartridgePresets.js';
 import { buildDopeCardRows, computeEnergyFtLb, listDopeCardRanges } from '../js/domain/dopeCard.js';
 import { computeSightInCorrection } from '../js/domain/sightIn.js';
 import { calculateZeroSolution } from '../js/domain/zeroSolution.js';
+import { parseSavedCartridge } from '../js/ui/ammoStorage.js';
 import { DEFAULT_CARTRIDGE_NAME, describeBoxFigures, findCartridgePreset, isCartridgeEdited } from '../js/ui/cartridgeSelection.js';
 import { parseTurret } from '../js/ui/formInputs.js';
 import { normalizeFormValues } from '../js/ui/profileStorage.js';
@@ -135,5 +137,51 @@ describe('cartridge selection', () => {
 
   it('describes the box figures', () => {
     assert.equal(describeBoxFigures(preset), 'Box figures: 2650 fps · 168 gr · BC 0.462 (G1) · 24″ test barrel');
+  });
+});
+
+describe('saving your own ammo', () => {
+  /** @type {import('../js/domain/cartridgePresets.js').CartridgePreset} */
+  const boxAmmo = {
+    name: 'Hornady 6.5 CM 143 gr ELD-X',
+    muzzleVelocityFps: 2700,
+    bulletWeightGrains: 143,
+    ballisticCoefficient: 0.625,
+    dragModel: 'G1',
+    testBarrelLengthIn: 24,
+    fpsPerInch: 25,
+  };
+
+  it('accepts complete box figures, including no speed change per inch', () => {
+    assert.equal(findCartridgeProblem(boxAmmo), null);
+    assert.equal(findCartridgeProblem({ ...boxAmmo, fpsPerInch: 0 }), null);
+  });
+
+  it('says what is missing', () => {
+    assert.equal(findCartridgeProblem({ ...boxAmmo, name: '  ' }), 'Give your ammo a name.');
+    assert.equal(findCartridgeProblem({ ...boxAmmo, muzzleVelocityFps: NaN }), 'Enter the bullet speed from the box.');
+    assert.equal(findCartridgeProblem({ ...boxAmmo, ballisticCoefficient: 0 }), 'Enter the ballistic coefficient from the box.');
+    const tooLongName = 'x'.repeat(MAX_CARTRIDGE_NAME_LENGTH + 1);
+    assert.equal(findCartridgeProblem({ ...boxAmmo, name: tooLongName }), `Keep the name under ${MAX_CARTRIDGE_NAME_LENGTH} characters.`);
+  });
+
+  it('every built-in load passes the same checks', () => {
+    for (const preset of CARTRIDGE_PRESETS) assert.equal(findCartridgeProblem(preset), null, preset.name);
+  });
+
+  it('adds new ammo in name order and replaces ammo saved under the same name', () => {
+    const other = { ...boxAmmo, name: 'Federal .30-30 150 gr' };
+    const list = upsertCartridge(upsertCartridge([], boxAmmo), other);
+    assert.deepEqual(list.map((cartridge) => cartridge.name), [other.name, boxAmmo.name]);
+    const updated = upsertCartridge(list, { ...boxAmmo, muzzleVelocityFps: 2650 });
+    assert.equal(updated.length, 2);
+    assert.equal(updated[1].muzzleVelocityFps, 2650);
+  });
+
+  it('reloads saved ammo and drops entries that are unusable', () => {
+    assert.deepEqual(parseSavedCartridge(JSON.parse(JSON.stringify(boxAmmo))), boxAmmo);
+    assert.equal(parseSavedCartridge({ ...boxAmmo, dragModel: 'G9' }), null);
+    assert.equal(parseSavedCartridge({ ...boxAmmo, muzzleVelocityFps: '2700' }), null);
+    assert.equal(parseSavedCartridge('nonsense'), null);
   });
 });

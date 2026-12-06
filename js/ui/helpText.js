@@ -3,7 +3,7 @@
 
 /** @type {Readonly<Record<string, string>>} */
 export const HELP_TEXT = Object.freeze({
-  'cartridge-preset': 'Choose the closest match to your ammo. It fills in typical numbers for speed, weight and BC, shown under this box. Then look at your ammo box: if its numbers are different, type them in. Your cartridge stays selected and is marked “edited”.',
+  'cartridge-preset': 'Choose the closest match to your ammo. It fills in typical numbers for speed, weight and BC, shown under this box. Then look at your ammo box: if its numbers are different, type them in. Your cartridge stays selected and is marked “edited”. If your ammo isn\'t listed, type in its box figures and use “Save your own ammo” to add it to the list.',
   'muzzle-velocity': 'How fast the bullet leaves the barrel, in feet per second. It\'s printed on most ammo boxes, often labeled “muzzle velocity” or “MV”. This number matters most for accurate results.',
   'bullet-weight': 'Printed on the box, for example “168 gr”. It\'s only used to work out hitting energy.',
   'ballistic-coefficient': 'Ballistic coefficient: how well the bullet cuts through the air, usually between 0.1 and 0.8. Higher means less drop and less wind drift. It\'s on the box or the maker\'s website.',

@@ -24,13 +24,46 @@ const CARTRIDGE_FIELDS = Object.freeze([
   { fieldId: 'fps-per-inch', readPresetValue: (preset) => preset.fpsPerInch },
 ]);
 
+const OPTION_GROUP_LABELS = Object.freeze({ CUSTOM: 'My ammo', BUILT_IN: 'Common loads' });
+
 /**
+ * Ammo the shooter saved themselves, listed above the built-in loads.
+ * @type {ReadonlyArray<CartridgePreset>}
+ */
+let customCartridges = [];
+
+/**
+ * @param {ReadonlyArray<CartridgePreset>} cartridges
  * @param {string} name
  * @returns {CartridgePreset | null}
  */
+const findByName = (cartridges, name) => cartridges.find((cartridge) => cartridge.name === name) ?? null;
+
+/**
+ * @param {string} name
+ * @returns {CartridgePreset | null} The shooter's own ammo or a built-in load with that name.
+ */
 export function findCartridgePreset(name) {
-  return CARTRIDGE_PRESETS.find((preset) => preset.name === name) ?? null;
+  return findByName(customCartridges, name) ?? findByName(CARTRIDGE_PRESETS, name);
 }
+
+/**
+ * @param {string} name
+ * @returns {boolean}
+ */
+export const isBuiltInCartridge = (name) => findByName(CARTRIDGE_PRESETS, name) !== null;
+
+/**
+ * @param {string} name
+ * @returns {boolean}
+ */
+export const isCustomCartridge = (name) => findByName(customCartridges, name) !== null;
+
+/** @returns {ReadonlyArray<CartridgePreset>} */
+export const getCustomCartridges = () => customCartridges;
+
+/** @returns {string} Name of the cartridge chosen in the dropdown, or "" for none. */
+export const getSelectedCartridgeName = () => getSelect(SELECT_ID).value;
 
 /**
  * Compares as numbers where the preset holds a number, so "0.40" still matches 0.4.
@@ -100,20 +133,54 @@ export function refreshCartridgeSelection() {
   getElement('cartridge-note').hidden = preset === null;
   getElement('cartridge-note-text').textContent = preset ? describeBoxFigures(preset) : '';
   getButton('restore-cartridge').hidden = !isEdited;
+  getButton('delete-ammo').hidden = !isCustomCartridge(select.value);
 }
 
 /**
- * Adds one option per cartridge, valued by name so saved choices survive list changes.
+ * @param {string} label
+ * @param {ReadonlyArray<CartridgePreset>} cartridges
+ * @returns {HTMLOptGroupElement} One option per cartridge, valued by name so saved choices survive list changes.
+ */
+function createCartridgeGroup(label, cartridges) {
+  const group = createElement('optgroup', { attributes: { label } });
+  group.append(
+    ...cartridges.map((cartridge) => {
+      const option = createElement('option', { text: cartridge.name });
+      option.value = cartridge.name;
+      return option;
+    }),
+  );
+  return group;
+}
+
+/**
+ * Rebuilds the dropdown below its "Choose a load…" placeholder.
+ * @param {string} selectedName Selected afterwards; a name no longer listed selects the placeholder.
+ */
+function renderCartridgeOptions(selectedName) {
+  const select = getSelect(SELECT_ID);
+  for (const group of select.querySelectorAll('optgroup')) group.remove();
+  if (customCartridges.length) select.append(createCartridgeGroup(OPTION_GROUP_LABELS.CUSTOM, customCartridges));
+  select.append(createCartridgeGroup(OPTION_GROUP_LABELS.BUILT_IN, CARTRIDGE_PRESETS));
+  select.value = findCartridgePreset(selectedName) ? selectedName : '';
+}
+
+/**
+ * Replaces the shooter's own ammo in the dropdown.
+ * @param {ReadonlyArray<CartridgePreset>} cartridges
+ * @param {string} selectedName
+ */
+export function setCustomCartridges(cartridges, selectedName) {
+  customCartridges = cartridges;
+  renderCartridgeOptions(selectedName);
+}
+
+/**
+ * Fills the dropdown with the shooter's own ammo and the built-in loads, and selects the default load.
+ * @param {ReadonlyArray<CartridgePreset>} savedCartridges The shooter's own ammo.
  * @throws {Error} If the default cartridge is missing from the list.
  */
-export function populateCartridgeOptions() {
-  if (!findCartridgePreset(DEFAULT_CARTRIDGE_NAME)) throw new Error(`Default cartridge "${DEFAULT_CARTRIDGE_NAME}" is not in the list`);
-  const options = CARTRIDGE_PRESETS.map((preset) => {
-    const option = createElement('option', { text: preset.name });
-    option.value = preset.name;
-    return option;
-  });
-  const select = getSelect(SELECT_ID);
-  select.append(...options);
-  select.value = DEFAULT_CARTRIDGE_NAME;
+export function populateCartridgeOptions(savedCartridges) {
+  if (!isBuiltInCartridge(DEFAULT_CARTRIDGE_NAME)) throw new Error(`Default cartridge "${DEFAULT_CARTRIDGE_NAME}" is not in the list`);
+  setCustomCartridges(savedCartridges, DEFAULT_CARTRIDGE_NAME);
 }

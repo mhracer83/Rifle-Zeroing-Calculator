@@ -41,7 +41,13 @@
         <legend>Ammo Type</legend>
         <div class="field-grid">
           <div class="field--wide" data-help="cartridge-preset"><label for="cartridge-preset">Pick your cartridge</label><select id="cartridge-preset"><option value="">Choose a load…</option></select>
-            <p class="cartridge-note" id="cartridge-note" hidden><span id="cartridge-note-text"></span> <button type="button" class="button--link" id="restore-cartridge" hidden>Use box figures again</button></p></div>
+            <p class="cartridge-note" id="cartridge-note" hidden><span id="cartridge-note-text"></span> <button type="button" class="button--link" id="restore-cartridge" hidden>Use box figures again</button> <button type="button" class="button--link" id="delete-ammo" hidden>Delete from my ammo</button></p>
+            <details class="guide ammo-saver">
+              <summary>Not in the list? Save your own ammo</summary>
+              <p class="hint">Type the figures from your ammo box into the boxes below, then name it and save. It’s kept in this browser and listed under “My ammo”.</p>
+              <div class="inline-row"><div><label for="ammo-name">Name it</label><input id="ammo-name" placeholder="e.g. Hornady 6.5 CM 143 gr ELD-X"></div><button type="button" id="save-ammo" class="button--primary">Save ammo</button></div>
+              <p class="hint" id="ammo-status" role="status"></p>
+            </details></div>
           <div data-help="muzzle-velocity"><label for="muzzle-velocity">Bullet speed (fps)</label><input id="muzzle-velocity" type="number" inputmode="decimal" value="2650"></div>
           <div data-help="bullet-weight"><label for="bullet-weight">Bullet weight (grains)</label><input id="bullet-weight" type="number" inputmode="decimal" value="168"></div>
           <div data-help="ballistic-coefficient"><label for="ballistic-coefficient">Ballistic coefficient</label><input id="ballistic-coefficient" type="number" inputmode="decimal" step="0.001" value="0.462"></div>

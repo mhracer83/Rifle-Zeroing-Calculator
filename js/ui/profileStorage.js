@@ -1,9 +1,6 @@
 // @ts-check
-/**
- * Saved rifle profiles and the last-used values, kept in the browser's localStorage.
- * Storage can be missing or full (private browsing, sandboxed frames); the calculator
- * then still works, it just can't remember anything, and the reason is logged.
- */
+/** Saved rifle profiles and the last-used values, kept in the browser's localStorage. */
+import { isPlainObject, readJson, writeJson } from './jsonStorage.js';
 
 /** @typedef {import('./formInputs.js').FormValues} FormValues */
 /** @typedef {Record<string, FormValues>} ProfileMap */
@@ -19,40 +16,6 @@ const LEGACY_FIELD_IDS = Object.freeze({
   alt: 'altitude', rh: 'humidity', press: 'station-pressure', ws: 'wind-speed', wd: 'wind-clock',
   inc: 'inclination', chk: 'check-range', maxr: 'chart-range', step: 'row-step', vital: 'vital-zone',
 });
-
-/**
- * @param {string} key
- * @returns {unknown} Parsed value, or null if absent or unreadable.
- */
-function readJson(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null');
-  } catch (error) {
-    console.warn(`Could not read saved data "${key}"`, error);
-    return null;
-  }
-}
-
-/**
- * @param {string} key
- * @param {unknown} value
- * @returns {boolean} Whether it was saved.
- */
-function writeJson(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch (error) {
-    console.warn(`Could not save "${key}"`, error);
-    return false;
-  }
-}
-
-/**
- * @param {unknown} value
- * @returns {value is Record<string, unknown>}
- */
-const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
  * Keeps only string values and renames legacy field ids.

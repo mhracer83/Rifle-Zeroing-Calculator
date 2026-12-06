@@ -87,6 +87,7 @@ button {
 .checkbox-label input { width: 22px; min-height: 22px; margin: 0; accent-color: var(--color-accent); }
 .cartridge-note { font-size: 13px; color: var(--color-muted); margin: 6px 0 0; }
 .button--link { min-height: var(--tap-target); padding: 0 4px; border: 0; background: none; color: var(--color-support); font-size: 13px; text-decoration: underline; }
+.ammo-saver { margin-top: 2px; }
 .velocity-note { margin: 0; font-size: 15px; padding: 8px 12px; border-radius: var(--radius-control); background: var(--color-panel); }
 
 /* Help tips and disabled fields */

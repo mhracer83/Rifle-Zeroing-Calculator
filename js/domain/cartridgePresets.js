@@ -149,3 +149,35 @@ export const CARTRIDGE_PRESETS = Object.freeze([
     fpsPerInch: 5,
   },
 ]);
+
+/** Longest name a shooter can give their own ammo, so it still fits the dropdown. */
+export const MAX_CARTRIDGE_NAME_LENGTH = 60;
+
+/**
+ * Checks a cartridge's figures, such as one a shooter typed in from their ammo box.
+ * @param {CartridgePreset} cartridge
+ * @returns {string | null} What to fix, or null if the cartridge is usable.
+ */
+export function findCartridgeProblem(cartridge) {
+  const name = cartridge.name.trim();
+  if (!name) return 'Give your ammo a name.';
+  if (name.length > MAX_CARTRIDGE_NAME_LENGTH) return `Keep the name under ${MAX_CARTRIDGE_NAME_LENGTH} characters.`;
+  if (!(cartridge.muzzleVelocityFps > 0)) return 'Enter the bullet speed from the box.';
+  if (!(cartridge.bulletWeightGrains > 0)) return 'Enter the bullet weight from the box.';
+  if (!(cartridge.ballisticCoefficient > 0)) return 'Enter the ballistic coefficient from the box.';
+  if (!(cartridge.testBarrelLengthIn > 0)) return 'Enter the ammo test barrel length.';
+  if (!(cartridge.fpsPerInch >= 0)) return 'Enter the speed lost per inch of barrel (0 is fine).';
+  return null;
+}
+
+/**
+ * Adds the cartridge, or replaces the shooter's own ammo of the same name, keeping the list in name order.
+ * @param {ReadonlyArray<CartridgePreset>} cartridges
+ * @param {CartridgePreset} cartridge
+ * @returns {CartridgePreset[]}
+ */
+export function upsertCartridge(cartridges, cartridge) {
+  return [...cartridges.filter((existing) => existing.name !== cartridge.name), cartridge].sort((first, second) =>
+    first.name.localeCompare(second.name),
+  );
+}

@@ -1,10 +1,10 @@
 // @ts-check
 import { createElement, getButton, getElement, getInput, getSelect } from './dom.js';
 import { applyFormValues, readFormValues } from './formInputs.js';
+import { STORAGE_FAILURE_MESSAGE } from './jsonStorage.js';
 import { deleteProfile, loadProfiles, saveProfile } from './profileStorage.js';
 
 const NO_PROFILE_LABEL = '—';
-const STORAGE_FAILURE_MESSAGE = 'Couldn’t save: this browser isn’t allowing saved data.';
 
 /**
  * Refreshes the saved-rifle dropdown and the section summary.

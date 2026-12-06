@@ -53,8 +53,11 @@ export function parseTurret(value) {
   return { unit, clickValue };
 }
 
-/** @returns {import('../domain/dragTables.js').DragModel} */
-function readDragModel() {
+/**
+ * @returns {import('../domain/dragTables.js').DragModel}
+ * @throws {Error} If the BC type is not one the calculator knows.
+ */
+export function readDragModel() {
   const model = getSelect('drag-model').value;
   if (!isDragModel(model)) throw new Error(`Unrecognized drag model "${model}"`);
   return model;
