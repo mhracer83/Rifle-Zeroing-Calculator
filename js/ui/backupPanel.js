@@ -2,7 +2,7 @@
 /** Download and load buttons for backups of saved rifles and the shooter's own ammo. */
 import { loadCustomAmmo, saveCustomAmmo } from './ammoStorage.js';
 import { mergeBackup, nameBackupFile, parseBackup, serializeBackup } from './backup.js';
-import { getCustomCartridges, getSelectedCartridgeName, isBuiltInCartridge, setCustomCartridges } from './cartridgeSelection.js';
+import { getSelectedCartridgeName, isBuiltInCartridge, setCustomCartridges } from './cartridgeSelection.js';
 import { createElement, getButton, getElement, getInput } from './dom.js';
 import { STORAGE_FAILURE_MESSAGE } from './jsonStorage.js';
 import { loadProfiles, saveProfiles } from './profileStorage.js';
@@ -55,8 +55,11 @@ function downloadTextFile(text, fileName) {
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_LINK_DELAY_MS);
 }
 
+/** @returns {BackupContents} Everything saved in this browser. */
+const loadSavedContents = () => ({ profiles: loadProfiles(), ammo: loadCustomAmmo() });
+
 function downloadBackup() {
-  const contents = { profiles: loadProfiles(), ammo: loadCustomAmmo() };
+  const contents = loadSavedContents();
   if (!Object.keys(contents.profiles).length && !contents.ammo.length) {
     showStatus(MESSAGES.NOTHING_TO_BACK_UP);
     return;
@@ -72,7 +75,7 @@ function downloadBackup() {
  * @returns {boolean} Whether it was saved.
  */
 function storeImportedBackup(imported) {
-  const merged = mergeBackup({ profiles: loadProfiles(), ammo: getCustomCartridges() }, imported, isBuiltInCartridge);
+  const merged = mergeBackup(loadSavedContents(), imported, isBuiltInCartridge);
   if (!saveProfiles(merged.profiles) || !saveCustomAmmo(merged.ammo)) return false;
   renderProfileList('');
   setCustomCartridges(merged.ammo, getSelectedCartridgeName());
@@ -102,6 +105,21 @@ async function restoreBackup(file, onRestored) {
 }
 
 /**
+ * @param {HTMLInputElement} fileInput
+ * @param {() => void} onRestored
+ */
+function loadChosenBackup(fileInput, onRestored) {
+  const file = fileInput.files?.[0];
+  // Cleared so choosing the same file again still fires a change.
+  fileInput.value = '';
+  if (!file) return;
+  restoreBackup(file, onRestored).catch((error) => {
+    console.error('Could not load the backup', error);
+    showStatus(MESSAGES.UNREADABLE);
+  });
+}
+
+/**
  * Wires up downloading and loading backups.
  * @param {() => void} onRestored Runs after a backup is loaded, to recalculate.
  */
@@ -109,14 +127,5 @@ export function setUpBackupPanel(onRestored) {
   const fileInput = getInput('backup-file');
   getButton('download-backup').addEventListener('click', downloadBackup);
   getButton('restore-backup').addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', () => {
-    const file = fileInput.files?.[0];
-    // Cleared so choosing the same file again still fires a change.
-    fileInput.value = '';
-    if (!file) return;
-    restoreBackup(file, onRestored).catch((error) => {
-      console.error('Could not load the backup', error);
-      showStatus(MESSAGES.UNREADABLE);
-    });
-  });
+  fileInput.addEventListener('change', () => loadChosenBackup(fileInput, onRestored));
 }

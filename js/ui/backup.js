@@ -16,6 +16,7 @@ import { parseProfiles } from './profileStorage.js';
 const BACKUP_FORMAT = 'rifle-zero-calculator-backup';
 const BACKUP_VERSION = 1;
 const ISO_DATE_LENGTH = 'YYYY-MM-DD'.length;
+const BACKUP_FILE_PREFIX = 'rifle-zero-backup-';
 
 /**
  * @param {BackupContents} contents
@@ -31,12 +32,12 @@ export function serializeBackup(contents, exportedAt) {
  * @param {Date} exportedAt
  * @returns {string} e.g. "rifle-zero-backup-2026-12-06.json"
  */
-export const nameBackupFile = (exportedAt) => `rifle-zero-backup-${exportedAt.toISOString().slice(0, ISO_DATE_LENGTH)}.json`;
+export const nameBackupFile = (exportedAt) => `${BACKUP_FILE_PREFIX}${exportedAt.toISOString().slice(0, ISO_DATE_LENGTH)}.json`;
 
 /**
  * Reads a backup file's text. Unusable rifles or ammo inside it are dropped.
  * @param {string} text
- * @returns {BackupContents | null} Null if the text isn't a backup from this calculator.
+ * @returns {BackupContents | null} Null if the text isn't a backup from this calculator, or is from a newer version of it.
  */
 export function parseBackup(text) {
   /** @type {unknown} */
@@ -48,6 +49,8 @@ export function parseBackup(text) {
     return null;
   }
   if (!isPlainObject(data) || data.format !== BACKUP_FORMAT) return null;
+  // A newer layout could mean something different by the same fields, so it isn't guessed at.
+  if (typeof data.version !== 'number' || data.version > BACKUP_VERSION) return null;
   return { profiles: parseProfiles(data.profiles), ammo: parseSavedAmmo(data.ammo) };
 }
 

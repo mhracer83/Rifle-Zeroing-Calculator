@@ -212,6 +212,9 @@ describe('backups', () => {
   it('rejects files that are not backups', () => {
     assert.equal(parseBackup('not json'), null);
     assert.equal(parseBackup(JSON.stringify({ profiles: {} })), null);
+    const newerVersion = JSON.parse(serializeBackup(contents, exportedAt));
+    newerVersion.version += 1;
+    assert.equal(parseBackup(JSON.stringify(newerVersion)), null);
   });
 
   it('drops unusable entries but keeps the rest', () => {
