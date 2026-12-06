@@ -109,6 +109,12 @@
         <div class="inline-row"><div><label for="saved-profile">Load a saved rifle</label><select id="saved-profile"><option value="">—</option></select></div><button type="button" id="delete-profile">Delete</button></div>
         <div class="inline-row inline-row--spaced"><div><label for="profile-name">Save what's entered now as</label><input id="profile-name" placeholder="e.g. Deer rifle .308"></div><button type="button" id="save-profile" class="button--primary">Save</button></div>
         <p class="hint" id="profile-status" role="status"></p>
+        <div class="backup">
+          <p class="hint">Back up your saved rifles and your own ammo to a file, then load it on another phone or browser.</p>
+          <div class="inline-row inline-row--spaced"><button type="button" id="download-backup">Download backup</button><button type="button" id="restore-backup">Load a backup</button></div>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          <p class="hint" id="backup-status" role="status"></p>
+        </div>
         <button type="button" id="reset-defaults" class="reset-button">Start over with default values</button>
       </details>
     </form>

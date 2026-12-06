@@ -7,6 +7,7 @@ import { buildDopeCardRows, computeEnergyFtLb, listDopeCardRanges } from '../js/
 import { computeSightInCorrection } from '../js/domain/sightIn.js';
 import { calculateZeroSolution } from '../js/domain/zeroSolution.js';
 import { parseSavedCartridge } from '../js/ui/ammoStorage.js';
+import { mergeBackup, nameBackupFile, parseBackup, serializeBackup } from '../js/ui/backup.js';
 import { DEFAULT_CARTRIDGE_NAME, describeBoxFigures, findCartridgePreset, isCartridgeEdited } from '../js/ui/cartridgeSelection.js';
 import { parseTurret } from '../js/ui/formInputs.js';
 import { normalizeFormValues } from '../js/ui/profileStorage.js';
@@ -183,5 +184,48 @@ describe('saving your own ammo', () => {
     assert.equal(parseSavedCartridge({ ...boxAmmo, dragModel: 'G9' }), null);
     assert.equal(parseSavedCartridge({ ...boxAmmo, muzzleVelocityFps: '2700' }), null);
     assert.equal(parseSavedCartridge('nonsense'), null);
+  });
+});
+
+describe('backups', () => {
+  /** @type {import('../js/domain/cartridgePresets.js').CartridgePreset} */
+  const ammo = {
+    name: 'Federal .30-30 150 gr',
+    muzzleVelocityFps: 2390,
+    bulletWeightGrains: 150,
+    ballisticCoefficient: 0.268,
+    dragModel: 'G1',
+    testBarrelLengthIn: 24,
+    fpsPerInch: 20,
+  };
+  const contents = { profiles: { 'Deer rifle': { 'muzzle-velocity': '2390' } }, ammo: [ammo] };
+  const exportedAt = new Date('2026-12-06T12:00:00Z');
+
+  it('round-trips rifles and ammo through the file text', () => {
+    assert.deepEqual(parseBackup(serializeBackup(contents, exportedAt)), contents);
+  });
+
+  it('names the file by date', () => {
+    assert.equal(nameBackupFile(exportedAt), 'rifle-zero-backup-2026-12-06.json');
+  });
+
+  it('rejects files that are not backups', () => {
+    assert.equal(parseBackup('not json'), null);
+    assert.equal(parseBackup(JSON.stringify({ profiles: {} })), null);
+  });
+
+  it('drops unusable entries but keeps the rest', () => {
+    const text = serializeBackup({ profiles: contents.profiles, ammo: [ammo, { ...ammo, name: '' }] }, exportedAt);
+    assert.deepEqual(parseBackup(text)?.ammo, [ammo]);
+  });
+
+  it('adds to what is saved, replacing same-named items and skipping built-in load names', () => {
+    const current = { profiles: { 'AR-15': {}, 'Deer rifle': { 'muzzle-velocity': '2000' } }, ammo: [] };
+    const builtInName = '.308 Win 168 gr BTHP';
+    const imported = { ...contents, ammo: [ammo, { ...ammo, name: builtInName }] };
+    const merged = mergeBackup(current, imported, (name) => name === builtInName);
+    assert.deepEqual(Object.keys(merged.profiles).sort(), ['AR-15', 'Deer rifle']);
+    assert.equal(merged.profiles['Deer rifle']['muzzle-velocity'], '2390');
+    assert.deepEqual(merged.ammo, [ammo]);
   });
 });

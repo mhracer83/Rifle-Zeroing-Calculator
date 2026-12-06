@@ -37,12 +37,17 @@ export function parseSavedCartridge(saved) {
   return findCartridgeProblem(cartridge) ? null : cartridge;
 }
 
-/** @returns {CartridgePreset[]} Saved ammo; unusable entries are dropped. */
-export function loadCustomAmmo() {
-  const saved = readJson(STORAGE_KEY);
+/**
+ * @param {unknown} saved
+ * @returns {CartridgePreset[]} Saved ammo; unusable entries are dropped.
+ */
+export function parseSavedAmmo(saved) {
   if (!Array.isArray(saved)) return [];
   return saved.map(parseSavedCartridge).filter((cartridge) => cartridge !== null);
 }
+
+/** @returns {CartridgePreset[]} */
+export const loadCustomAmmo = () => parseSavedAmmo(readJson(STORAGE_KEY));
 
 /**
  * @param {ReadonlyArray<CartridgePreset>} cartridges

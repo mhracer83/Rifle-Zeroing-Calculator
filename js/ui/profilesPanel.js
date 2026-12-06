@@ -10,7 +10,7 @@ const NO_PROFILE_LABEL = '—';
  * Refreshes the saved-rifle dropdown and the section summary.
  * @param {string} selectedName
  */
-function renderProfileList(selectedName) {
+export function renderProfileList(selectedName) {
   const names = Object.keys(loadProfiles()).sort();
   getElement('profiles-summary').textContent = names.length ? `${names.length} saved` : 'Keep settings for each of your rifles';
   const options = names.map((name) => {

@@ -38,9 +38,12 @@ export const loadLastValues = () => normalizeFormValues(readJson(STORAGE_KEYS.LA
 /** @param {FormValues} values */
 export const saveLastValues = (values) => writeJson(STORAGE_KEYS.LAST_VALUES, values);
 
-/** @returns {ProfileMap} */
-export function loadProfiles() {
-  const saved = readJson(STORAGE_KEYS.PROFILES);
+/**
+ * Rebuilds saved profiles, dropping any that are unreadable.
+ * @param {unknown} saved
+ * @returns {ProfileMap}
+ */
+export function parseProfiles(saved) {
   if (!isPlainObject(saved)) return {};
   /** @type {ProfileMap} */
   const profiles = {};
@@ -51,13 +54,23 @@ export function loadProfiles() {
   return profiles;
 }
 
+/** @returns {ProfileMap} */
+export const loadProfiles = () => parseProfiles(readJson(STORAGE_KEYS.PROFILES));
+
+/**
+ * Replaces every saved profile.
+ * @param {ProfileMap} profiles
+ * @returns {boolean} Whether it was saved.
+ */
+export const saveProfiles = (profiles) => writeJson(STORAGE_KEYS.PROFILES, profiles);
+
 /**
  * @param {string} name
  * @param {FormValues} values
  * @returns {boolean} Whether it was saved.
  */
 export function saveProfile(name, values) {
-  return writeJson(STORAGE_KEYS.PROFILES, { ...loadProfiles(), [name]: values });
+  return saveProfiles({ ...loadProfiles(), [name]: values });
 }
 
 /**
@@ -67,5 +80,5 @@ export function saveProfile(name, values) {
 export function deleteProfile(name) {
   const profiles = loadProfiles();
   delete profiles[name];
-  return writeJson(STORAGE_KEYS.PROFILES, profiles);
+  return saveProfiles(profiles);
 }

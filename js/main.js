@@ -9,6 +9,7 @@
 import { buildDopeCardRows, listDopeCardRanges } from './domain/dopeCard.js';
 import { calculateZeroSolution, clampChartRange } from './domain/zeroSolution.js';
 import { loadCustomAmmo } from './ui/ammoStorage.js';
+import { setUpBackupPanel } from './ui/backupPanel.js';
 import { renderBestZero } from './ui/bestZeroPanel.js';
 import { applySelectedCartridge, populateCartridgeOptions, refreshCartridgeSelection } from './ui/cartridgeSelection.js';
 import { setUpCustomAmmoPanel } from './ui/customAmmoPanel.js';
@@ -26,7 +27,7 @@ import { buildChartData, renderTrajectoryChart } from './ui/trajectoryChart.js';
 // Waits for a pause in typing so the solver doesn't run on every keystroke.
 const RECALCULATE_DELAY_MS = 80;
 // Typing in these doesn't change the calculation.
-const NON_CALCULATING_FIELD_IDS = new Set(['cartridge-preset', 'ammo-name', 'profile-name', 'saved-profile']);
+const NON_CALCULATING_FIELD_IDS = new Set(['cartridge-preset', 'ammo-name', 'profile-name', 'saved-profile', 'backup-file']);
 const UNEXPECTED_ERROR_MESSAGE = 'Something went wrong. Check your inputs and try again.';
 const EMPTY_RESULT = '—';
 
@@ -139,6 +140,7 @@ function start() {
     onValuesChanged: recalculateSafely,
   });
   setUpCustomAmmoPanel(recalculateSafely);
+  setUpBackupPanel(recalculateSafely);
   setUpResultDock();
   bindFormEvents();
 
