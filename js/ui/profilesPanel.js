@@ -29,7 +29,7 @@ const showStatus = (message) => {
   getElement('profile-status').textContent = message;
 };
 
-/** @typedef {{ onValuesChanged: () => void, defaultValues: import('./formInputs.js').FormValues, onBeforeReset: () => void }} ProfileActions */
+/** @typedef {{ onValuesChanged: () => void, defaultValues: import('./formInputs.js').FormValues }} ProfileActions */
 
 /** @param {ProfileActions} actions */
 function loadSelectedProfile(actions) {
@@ -67,7 +67,6 @@ function deleteSelectedProfile() {
 /** @param {ProfileActions} actions */
 function resetToDefaults(actions) {
   applyFormValues(actions.defaultValues);
-  actions.onBeforeReset();
   getSelect('saved-profile').value = '';
   getInput('profile-name').value = '';
   showStatus('Back to default values.');
@@ -77,7 +76,7 @@ function resetToDefaults(actions) {
 /**
  * Wires up saving, loading, deleting and resetting rifle profiles.
  * @param {ProfileActions} actions onValuesChanged runs after the form is refilled; defaultValues are restored by
- *   "Start over"; onBeforeReset clears selections that saved values don't cover.
+ *   "Start over".
  */
 export function setUpProfilesPanel(actions) {
   getSelect('saved-profile').addEventListener('change', () => loadSelectedProfile(actions));

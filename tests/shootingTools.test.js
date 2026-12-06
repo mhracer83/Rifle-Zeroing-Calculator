@@ -5,10 +5,11 @@ import { ANGULAR_UNITS, angularUnitsToClicks, inchesPerAngularUnit } from '../js
 import { buildDopeCardRows, computeEnergyFtLb, listDopeCardRanges } from '../js/domain/dopeCard.js';
 import { computeSightInCorrection } from '../js/domain/sightIn.js';
 import { calculateZeroSolution } from '../js/domain/zeroSolution.js';
+import { DEFAULT_CARTRIDGE_NAME, describeBoxFigures, findCartridgePreset, isCartridgeEdited } from '../js/ui/cartridgeSelection.js';
 import { parseTurret } from '../js/ui/formInputs.js';
 import { normalizeFormValues } from '../js/ui/profileStorage.js';
 import { chooseNiceStep } from '../js/ui/trajectoryChart.js';
-import { createRifleInputs } from './fixtures.js';
+import { createRifleInputs, requirePresent } from './fixtures.js';
 
 const QUARTER_MOA = { unit: ANGULAR_UNITS.MOA, clickValue: 0.25 };
 
@@ -107,5 +108,32 @@ describe('chart axis steps', () => {
     assert.equal(chooseNiceStep(500, 8), 50);
     assert.equal(chooseNiceStep(30, 6), 5);
     assert.equal(chooseNiceStep(1.2, 6), 0.2);
+  });
+});
+
+describe('cartridge selection', () => {
+  const preset = requirePresent(findCartridgePreset(DEFAULT_CARTRIDGE_NAME), 'the default cartridge');
+  const boxValues = {
+    'muzzle-velocity': '2650',
+    'bullet-weight': '168',
+    'ballistic-coefficient': '0.462',
+    'drag-model': 'G1',
+    'test-barrel-length': '24',
+    'fps-per-inch': '25',
+  };
+
+  it('is unedited while the fields hold the box figures, however they are written', () => {
+    assert.equal(isCartridgeEdited(preset, boxValues), false);
+    assert.equal(isCartridgeEdited(preset, { ...boxValues, 'ballistic-coefficient': '0.4620' }), false);
+  });
+
+  it('is edited once a figure changes or is cleared', () => {
+    assert.equal(isCartridgeEdited(preset, { ...boxValues, 'muzzle-velocity': '2700' }), true);
+    assert.equal(isCartridgeEdited(preset, { ...boxValues, 'drag-model': 'G7' }), true);
+    assert.equal(isCartridgeEdited(preset, { ...boxValues, 'bullet-weight': '' }), true);
+  });
+
+  it('describes the box figures', () => {
+    assert.equal(describeBoxFigures(preset), 'Box figures: 2650 fps · 168 gr · BC 0.462 (G1) · 24″ test barrel');
   });
 });

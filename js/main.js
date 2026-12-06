@@ -6,11 +6,11 @@
  * it can be unit-tested in Node; js/ui reads the form and renders results; this file
  * composes the two.
  */
-import { CARTRIDGE_PRESETS } from './domain/cartridgePresets.js';
 import { buildDopeCardRows, listDopeCardRanges } from './domain/dopeCard.js';
 import { calculateZeroSolution, clampChartRange } from './domain/zeroSolution.js';
 import { renderBestZero } from './ui/bestZeroPanel.js';
-import { createElement, getElement, getInput, getSelect, getSvg } from './ui/dom.js';
+import { applySelectedCartridge, populateCartridgeOptions, refreshCartridgeSelection } from './ui/cartridgeSelection.js';
+import { getButton, getElement, getSelect, getSvg } from './ui/dom.js';
 import { renderDopeCard } from './ui/dopeCardTable.js';
 import { applyFormValues, readFormValues, readRifleInputs, readRowStepYards, updateDependentFields } from './ui/formInputs.js';
 import { attachHelpTips } from './ui/helpTips.js';
@@ -72,6 +72,7 @@ function renderDopeCardFor(solution, inputs) {
 
 function recalculate() {
   updateDependentFields();
+  refreshCartridgeSelection();
   const inputs = readRifleInputs();
   latest.inputs = inputs;
   renderVelocityNote(inputs);
@@ -101,25 +102,9 @@ function recalculateSafely() {
   }
 }
 
-function populateCartridgePresets() {
-  const options = CARTRIDGE_PRESETS.map((preset, index) => {
-    const option = createElement('option', { text: preset.name });
-    option.value = String(index);
-    return option;
-  });
-  getSelect('cartridge-preset').append(...options);
-}
-
-/** Fills the ammo fields from the chosen cartridge. */
-function applyCartridgePreset() {
-  const preset = CARTRIDGE_PRESETS[Number(getSelect('cartridge-preset').value)];
-  if (!preset) return;
-  getInput('muzzle-velocity').value = String(preset.muzzleVelocityFps);
-  getInput('bullet-weight').value = String(preset.bulletWeightGrains);
-  getInput('ballistic-coefficient').value = String(preset.ballisticCoefficient);
-  getSelect('drag-model').value = preset.dragModel;
-  getInput('test-barrel-length').value = String(preset.testBarrelLengthIn);
-  getInput('fps-per-inch').value = String(preset.fpsPerInch);
+/** Fills the ammo fields from the chosen cartridge, or puts back its figures after edits. */
+function useCartridgeFigures() {
+  applySelectedCartridge();
   recalculateSafely();
 }
 
@@ -131,19 +116,18 @@ function bindFormEvents() {
   form.addEventListener('input', (event) => {
     const target = /** @type {HTMLElement} */ (event.target);
     if (NON_CALCULATING_FIELD_IDS.has(target.id)) return;
-    // Hand-edited values no longer match the chosen cartridge.
-    getSelect('cartridge-preset').value = '';
     clearTimeout(pendingRecalculation);
     pendingRecalculation = setTimeout(recalculateSafely, RECALCULATE_DELAY_MS);
   });
   form.addEventListener('submit', (event) => event.preventDefault());
-  getSelect('cartridge-preset').addEventListener('change', applyCartridgePreset);
+  getSelect('cartridge-preset').addEventListener('change', useCartridgeFigures);
+  getButton('restore-cartridge').addEventListener('click', useCartridgeFigures);
 
   for (const id of SIGHT_IN_FIELD_IDS) getElement(id).addEventListener('input', refreshSightIn);
 }
 
 function start() {
-  populateCartridgePresets();
+  populateCartridgeOptions();
   attachHelpTips(document);
   const defaultValues = readFormValues();
   applyFormValues(loadLastValues());
@@ -151,9 +135,6 @@ function start() {
   setUpProfilesPanel({
     defaultValues,
     onValuesChanged: recalculateSafely,
-    onBeforeReset: () => {
-      getSelect('cartridge-preset').value = '';
-    },
   });
   setUpResultDock();
   bindFormEvents();

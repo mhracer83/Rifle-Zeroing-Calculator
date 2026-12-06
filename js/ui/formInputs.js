@@ -8,7 +8,7 @@ import { setFieldDisabled } from './helpTips.js';
 
 /** Fields saved with a rifle profile and remembered between visits. */
 export const PERSISTED_FIELD_IDS = Object.freeze([
-  'muzzle-velocity', 'bullet-weight', 'ballistic-coefficient', 'drag-model', 'velocity-source',
+  'cartridge-preset', 'muzzle-velocity', 'bullet-weight', 'ballistic-coefficient', 'drag-model', 'velocity-source',
   'barrel-length', 'test-barrel-length', 'fps-per-inch', 'sight-setup', 'sight-height', 'zero-range',
   'turret', 'temperature', 'altitude', 'humidity', 'station-pressure', 'wind-speed', 'wind-clock',
   'inclination', 'check-range', 'chart-range', 'row-step', 'vital-zone',
@@ -127,6 +127,8 @@ export function applyFormValues(values) {
     if (values[id] != null) getFormControl(id).value = values[id];
   }
   if (values['sight-setup'] == null && values['sight-height'] != null) inferSightSetup(values['sight-height']);
+  // Saves from before the cartridge was remembered can't say which load they started from.
+  if (values['cartridge-preset'] == null) getSelect('cartridge-preset').value = '';
 }
 
 /** @returns {string} e.g. "59°F · sea level · no wind" */
