@@ -44,6 +44,8 @@ h2 { margin: 0 0 4px; }
 .page-band--flush-top { padding-top: 0; }
 .page-width { max-width: 1240px; margin: 0 auto; }
 .page-header { border-bottom: 4px solid var(--color-accent); padding-bottom: 18px; }
+.page-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.theme-toggle { flex: none; margin-top: 4px; white-space: nowrap; }
 .lede { color: var(--color-muted); margin: 0; max-width: 68ch; }
 .calculator-layout { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 28px; align-items: start; }
 
