@@ -55,7 +55,7 @@ export function renderHeadline(solution, inputs) {
   } else {
     headline.replaceChildren(createElement('em', { text: `${formatMagnitude2(heightIn)}${INCH_MARK}` }), ` ${heightIn < 0 ? 'low' : 'high'}`);
   }
-  detail.textContent = 'of your aim point, in the conditions above. Use Sight-in clicks below to get there.';
+  detail.textContent = 'of your aim point, in the conditions above. Use Sight-in Clicks below to get there.';
   return describeImpact(heightIn);
 }
 

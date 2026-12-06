@@ -21,7 +21,7 @@
         <li>Pick your cartridge, then check the speed and BC against your ammo box.</li>
         <li>Choose your sight setup and the distance you want to be zeroed at.</li>
         <li>The big result tells you where your shots should land at your target distance.</li>
-        <li>Shoot a group, then use <b>Sight-in clicks</b> below to see which way and how far to turn your scope.</li>
+        <li>Shoot a group, then use <b>Sight-in Clicks</b> below to see which way and how far to turn your scope.</li>
       </ol>
       <p>Tap any <span class="help-button help-button--inline" aria-hidden="true">?</span> for an explanation. Grayed-out boxes aren't needed with your current choices.</p>
     </details>
@@ -32,7 +32,7 @@
   <div class="page-width calculator-layout">
     <form id="calculator-form" autocomplete="off">
       <fieldset>
-        <legend>Your ammo</legend>
+        <legend>Ammo Type</legend>
         <div class="field-grid">
           <div class="field--wide" data-help="cartridge-preset"><label for="cartridge-preset">Pick your cartridge</label><select id="cartridge-preset"><option value="">Choose a load…</option></select>
             <p class="cartridge-note" id="cartridge-note" hidden><span id="cartridge-note-text"></span> <button type="button" class="button--link" id="restore-cartridge" hidden>Use box figures again</button></p></div>
@@ -49,7 +49,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>Your rifle and scope</legend>
+        <legend>Rifle and Scope</legend>
         <div class="field-grid">
           <div class="field--wide" data-help="sight-setup"><label for="sight-setup">Sight setup</label><select id="sight-setup"><option value="1.5">Scope on a hunting rifle</option><option value="2.6">Scope or red dot on an AR-15</option><option value="0.9">Iron sights on a rifle</option><option value="">I'll measure it myself</option></select></div>
           <div data-help="sight-height"><label for="sight-height">Sight height (in)</label><input id="sight-height" type="number" inputmode="decimal" step="0.1" value="1.5"></div>
@@ -66,7 +66,7 @@
       </fieldset>
 
       <details class="collapsible">
-        <summary><span>Weather and wind <em>optional</em></span><small id="weather-summary"></small></summary>
+        <summary><span>Weather and Wind <em>optional</em></span><small id="weather-summary"></small></summary>
         <div class="field-grid">
           <div data-help="temperature"><label for="temperature">Temperature (°F)</label><input id="temperature" type="number" inputmode="decimal" value="59"></div>
           <div data-help="altitude"><label for="altitude">Altitude (ft)</label><input id="altitude" type="number" inputmode="decimal" value="0"></div>
@@ -83,7 +83,7 @@
       </details>
 
       <details class="collapsible">
-        <summary><span>Chart settings <em>optional</em></span><small id="chart-settings-summary"></small></summary>
+        <summary><span>Chart Settings <em>optional</em></span><small id="chart-settings-summary"></small></summary>
         <div class="field-grid">
           <div data-help="check-range"><label for="check-range">Check distance (yd)</label><input id="check-range" type="number" inputmode="decimal" value="25"></div>
           <div data-help="vital-zone"><label for="vital-zone">Target vital zone (in)</label><input id="vital-zone" type="number" inputmode="decimal" value="8"></div>
@@ -93,7 +93,7 @@
       </details>
 
       <details class="collapsible">
-        <summary><span>Saved rifles</span><small id="profiles-summary"></small></summary>
+        <summary><span>Saved Rifles</span><small id="profiles-summary"></small></summary>
         <div class="inline-row"><div><label for="saved-profile">Load a saved rifle</label><select id="saved-profile"><option value="">—</option></select></div><button type="button" id="delete-profile">Delete</button></div>
         <div class="inline-row inline-row--spaced"><div><label for="profile-name">Save what's entered now as</label><input id="profile-name" placeholder="e.g. Deer rifle .308"></div><button type="button" id="save-profile" class="button--primary">Save</button></div>
         <p class="hint" id="profile-status" role="status"></p>
@@ -117,8 +117,26 @@
 <div class="result-dock" id="result-dock" aria-hidden="true"><span id="result-dock-text"></span><button type="button" id="result-dock-button">See chart</button></div>
 
 <section class="page-band page-band--flush-top">
+  <div class="page-width tool-grid">
+    <div class="card">
+      <h2>Sight-in Clicks</h2>
+      <p class="hint">Shoot 3 to 5 careful shots at one aim point. Measure from where you aimed to the middle of the group.</p>
+      <div class="field-grid field-grid--spaced">
+        <div class="field--wide" data-help="sight-in-distance"><label for="sight-in-distance">Distance to target (yd)</label><input id="sight-in-distance" type="number" inputmode="decimal" value="25"></div>
+        <div data-help="group-vertical"><label for="group-vertical">Group is (in)</label><input id="group-vertical" type="number" inputmode="decimal" step="0.1" value="1.5"></div>
+        <div><label for="group-vertical-direction">Vertical</label><select id="group-vertical-direction"><option value="-1">Low</option><option value="1">High</option></select></div>
+        <div data-help="group-horizontal"><label for="group-horizontal">Group is (in)</label><input id="group-horizontal" type="number" inputmode="decimal" step="0.1" value="0.75"></div>
+        <div><label for="group-horizontal-direction">Horizontal</label><select id="group-horizontal-direction"><option value="-1">Left</option><option value="1">Right</option></select></div>
+        <div class="field--wide" data-help="is-zeroing-short"><label class="checkbox-label"><input type="checkbox" id="is-zeroing-short" checked> I'm zeroing short (for example at 25 yd for a 100 yd zero)</label></div>
+      </div>
+      <div class="tool-result" id="sight-in-result">—</div>
+    </div>
+  </div>
+</section>
+
+<section class="page-band page-band--flush-top">
   <div class="page-width">
-    <h2>Dope card</h2>
+    <h2>Dope Card</h2>
     <p class="lede">What to dial on your scope at each distance, for the conditions above.</p>
     <details class="guide guide--table">
       <summary>How to read this table</summary>
@@ -137,20 +155,7 @@
 <section class="page-band page-band--flush-top">
   <div class="page-width tool-grid">
     <div class="card">
-      <h2>Sight-in clicks</h2>
-      <p class="hint">Shoot 3 to 5 careful shots at one aim point. Measure from where you aimed to the middle of the group.</p>
-      <div class="field-grid field-grid--spaced">
-        <div class="field--wide" data-help="sight-in-distance"><label for="sight-in-distance">Distance to target (yd)</label><input id="sight-in-distance" type="number" inputmode="decimal" value="25"></div>
-        <div data-help="group-vertical"><label for="group-vertical">Group is (in)</label><input id="group-vertical" type="number" inputmode="decimal" step="0.1" value="1.5"></div>
-        <div><label for="group-vertical-direction">Vertical</label><select id="group-vertical-direction"><option value="-1">Low</option><option value="1">High</option></select></div>
-        <div data-help="group-horizontal"><label for="group-horizontal">Group is (in)</label><input id="group-horizontal" type="number" inputmode="decimal" step="0.1" value="0.75"></div>
-        <div><label for="group-horizontal-direction">Horizontal</label><select id="group-horizontal-direction"><option value="-1">Left</option><option value="1">Right</option></select></div>
-        <div class="field--wide" data-help="is-zeroing-short"><label class="checkbox-label"><input type="checkbox" id="is-zeroing-short" checked> I'm zeroing short (for example at 25 yd for a 100 yd zero)</label></div>
-      </div>
-      <div class="tool-result" id="sight-in-result">—</div>
-    </div>
-    <div class="card">
-      <h2>Best hunting zero</h2>
+      <h2>Best Hunting Zero</h2>
       <p class="hint">Maximum point-blank range: the zero that keeps the bullet inside your vital zone the longest, so you can hold dead on without adjusting.</p>
       <div class="tool-result" id="best-zero-result">—</div>
     </div>

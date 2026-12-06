@@ -14,7 +14,7 @@ export const HELP_TEXT = Object.freeze({
   'fps-per-inch': 'How much speed the bullet loses for each inch your barrel is shorter than the ammo maker\'s test barrel. It\'s about 25 for most rifles, 30 to 35 for magnums, and 5 for .22 LR. Very short barrels lose speed faster: under about 14.5″ (for example a 10.3″ or 11.5″ AR), use about 35. Leave it alone if you\'re not sure, or measure your speed with a chronograph and choose “I measured it from my rifle” above.',
   'sight-setup': 'How high the sight sits above the barrel changes where shots land up close. Pick your setup for a typical value, or choose to measure it yourself.',
   'sight-height': 'Measure from the center of the scope\'s front lens straight down to the center of the barrel. Pick “I\'ll measure it myself” above to type in your own number.',
-  'zero-range': 'The distance where your bullet hits exactly where you aim. 100 yd is most common for scoped rifles, 50 yd for ARs and .22s, and hunters often use 200 yd. “Best hunting zero” at the bottom of the page suggests one.',
+  'zero-range': 'The distance where your bullet hits exactly where you aim. 100 yd is most common for scoped rifles, 50 yd for ARs and .22s, and hunters often use 200 yd. “Best Hunting Zero” at the bottom of the page suggests one.',
   turret: 'Printed on your scope\'s adjustment caps, for example “¼ MOA” or “1 click = ¼ in at 100 yd” (the same thing). “0.1 MRAD” means 0.1 MIL.',
   temperature: 'Air temperature where you\'re shooting. Cold air is thicker, so bullets drop a little more.',
   altitude: 'Height above sea level where you\'re shooting. Air is thinner up high, so bullets drop less. Many weather and compass apps show it.',
