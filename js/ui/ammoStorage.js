@@ -21,14 +21,16 @@ const readSavedNumber = (saved, key) => (typeof saved[key] === 'number' ? saved[
  * @returns {CartridgePreset | null}
  */
 export function parseSavedCartridge(saved) {
-  if (!isPlainObject(saved) || typeof saved.name !== 'string' || typeof saved.dragModel !== 'string' || !isDragModel(saved.dragModel)) return null;
+  if (!isPlainObject(saved) || typeof saved.name !== 'string') return null;
+  const { dragModel } = saved;
+  if (typeof dragModel !== 'string' || !isDragModel(dragModel)) return null;
   /** @type {CartridgePreset} */
   const cartridge = {
     name: saved.name.trim(),
     muzzleVelocityFps: readSavedNumber(saved, 'muzzleVelocityFps'),
     bulletWeightGrains: readSavedNumber(saved, 'bulletWeightGrains'),
     ballisticCoefficient: readSavedNumber(saved, 'ballisticCoefficient'),
-    dragModel: saved.dragModel,
+    dragModel,
     testBarrelLengthIn: readSavedNumber(saved, 'testBarrelLengthIn'),
     fpsPerInch: readSavedNumber(saved, 'fpsPerInch'),
   };

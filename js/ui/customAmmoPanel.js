@@ -52,25 +52,30 @@ function storeCustomCartridges(cartridges, selectedName) {
   return true;
 }
 
+/**
+ * @param {CartridgePreset} cartridge
+ * @returns {string | null} Why it can't be saved, or null if it can.
+ */
+function findSaveProblem(cartridge) {
+  if (isBuiltInCartridge(cartridge.name.trim())) return BUILT_IN_NAME_MESSAGE;
+  return findCartridgeProblem(cartridge);
+}
+
 /** @param {() => void} onCartridgeChanged */
 function saveAmmoFromForm(onCartridgeChanged) {
   const nameInput = getInput('ammo-name');
-  const name = nameInput.value.trim();
-  if (isBuiltInCartridge(name)) {
-    showStatus(BUILT_IN_NAME_MESSAGE);
-    return;
-  }
-  const cartridge = readCartridgeFromForm(name);
-  const problem = findCartridgeProblem(cartridge);
+  const cartridge = readCartridgeFromForm(nameInput.value.trim());
+  const problem = findSaveProblem(cartridge);
   if (problem) {
     showStatus(problem);
     nameInput.focus();
     return;
   }
-  const isUpdate = isCustomCartridge(name);
-  if (!storeCustomCartridges(upsertCartridge(getCustomCartridges(), cartridge), name)) return;
-  nameInput.value = '';
-  showStatus(`${isUpdate ? 'Updated' : 'Saved'} “${name}”. It’s at the top of the list.`);
+  const isUpdate = isCustomCartridge(cartridge.name);
+  if (!storeCustomCartridges(upsertCartridge(getCustomCartridges(), cartridge), cartridge.name)) return;
+  // The name stays filled in, matching what selecting this ammo shows, so later edits re-save in place.
+  nameInput.value = cartridge.name;
+  showStatus(`${isUpdate ? 'Updated' : 'Saved'} “${cartridge.name}”. It’s at the top of the list.`);
   onCartridgeChanged();
 }
 
