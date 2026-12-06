@@ -8,8 +8,34 @@ A single-page web app for zeroing a rifle scope with fewer shots.
 - Sight-in click calculator and maximum point-blank range (best hunting zero)
 - Saved rifle profiles (stored in the browser)
 
-## Use
-
-Open `index.html` in a browser. No build step or dependencies.
-
 Results are estimates: always confirm your zero on paper.
+
+## Run
+
+The page uses ES modules, which browsers won't load from `file://`, so serve the folder:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. No build step or dependencies.
+
+## Test
+
+```sh
+npm test
+```
+
+Uses Node's built-in test runner (Node 20+). Types are JSDoc-annotated and checked by editors through `jsconfig.json`.
+
+## Structure
+
+Two layers, so the ballistics can be tested without a browser:
+
+| Folder | Role |
+| --- | --- |
+| `js/domain/` | Pure ballistics: atmosphere, drag tables, trajectory solver, point-blank range, sight-in clicks, dope card rows. No DOM access. |
+| `js/ui/` | Reads the form, renders results, chart, table and saved profiles. |
+| `js/main.js` | Wires the two together. |
+| `css/styles.css` | Styles. |
+| `tests/` | Unit tests for the domain layer and the UI's pure helpers. |

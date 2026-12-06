@@ -1,378 +1,164 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rifle Zero Calculator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: practical range tool — calm, exact, nothing decorative
-   IDEA: the dope card a shooter tapes to the stock
-   PICTURE: the live bullet arc crossing the line of sight, near and far zero marked
-   COLOUR and TYPE: white / graphite, blaze-orange accent, steel-blue support; Barlow Condensed + Barlow
-   LAYOUT: inputs beside live result + chart; full dope card; click and point-blank tools below */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13161a);--ink:light-dark(#15181c,#eef1f4);--mut:light-dark(#5a6571,#9ba7b3);--line:light-dark(#dde2e7,#2a3038);--panel:light-dark(#f2f4f6,#1b1f25);--acc:#ff5b14;--blue:light-dark(#2c5a84,#80b1dd)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big,.stat b{font-family:"Barlow Condensed",Barlow,sans-serif}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
-h2{font-size:28px;line-height:1.1;margin:0 0 4px;font-weight:600}
-.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.top{border-bottom:4px solid var(--acc);padding-bottom:18px}
-.sub{color:var(--mut);margin:0;max-width:68ch}
-.main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:880px){.main{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
-fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 14px}
-legend{font-weight:600;padding:0 8px 0 0;font-size:15px}
-.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-.g .w{grid-column:1/-1}
-label{display:block;font-size:13px;color:var(--mut);font-weight:500}
-input,select,button{font:inherit;font-size:16px;color:var(--ink)}
-input,select{width:100%;min-height:44px;padding:8px 10px;margin-top:3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 120px}.row>button{flex:0 0 auto}
-.res{position:sticky;top:12px}
-@media(max-width:880px){.res{position:static}}
-.card{background:var(--panel);border-radius:14px;padding:18px clamp(14px,2.5vw,24px)}
-.big{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:700;margin:2px 0 4px}
-.big em{font-style:normal;color:var(--acc)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
-.stat{border-top:2px solid var(--line);padding-top:6px}
-.stat b{display:block;font-size:26px;font-weight:600;line-height:1.1;white-space:nowrap}
-.stat span{font-size:13px;color:var(--mut)}
-.fig{position:relative;min-height:300px;margin-top:16px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.err{color:var(--acc);font-weight:600}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
-th{font-size:13px;color:var(--mut);font-weight:600;vertical-align:bottom;position:sticky;top:0;background:var(--bg)}
-th:first-child,td:first-child{text-align:left;font-weight:600}
-tr.z td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
-tr.c td{background:color-mix(in srgb,var(--blue) 14%,transparent)}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
-@media(max-width:880px){.tools{grid-template-columns:minmax(0,1fr)}}
-.out{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;line-height:1.15;margin-top:14px}
-.out small{display:block;font-family:Barlow,sans-serif;font-size:14px;font-weight:400;color:var(--mut)}
-.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
-.chk input{width:22px;min-height:22px;margin:0;accent-color:var(--acc)}
-.note{font-size:13px;color:var(--mut);max-width:80ch}
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
 
-.lh{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.i{position:relative;flex:none;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:1.5px solid var(--mut);background:transparent;color:var(--mut);font:700 14px/1 Barlow,sans-serif;display:inline-grid;place-items:center}
-.i::after{content:"";position:absolute;inset:-9px}
-.i[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.i.ex{width:20px;height:20px;font-size:12px;vertical-align:-3px}
-.tipped{grid-column:1/-1}
-.tip{font-size:15px;line-height:1.45;background:var(--panel);border-left:3px solid var(--acc);border-radius:6px;padding:9px 12px;margin:6px 0 2px;color:var(--ink)}
-.card .tip{background:var(--bg)}
-.off label{opacity:.55}.off input,.off select{opacity:.5;background:var(--panel)}
-.why{display:none;font-size:13px;color:var(--mut);margin-top:3px}.off .why{display:block}
-.effv{margin:0;font-size:15px;padding:8px 12px;border-radius:8px;background:var(--panel)}
-details.sec{border-top:1px solid var(--line)}
-details.sec>summary{list-style:none;cursor:pointer;min-height:56px;padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding-right:30px;position:relative}
-details.sec>summary::-webkit-details-marker{display:none}
-details.sec>summary::after{content:"";position:absolute;right:6px;top:22px;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .15s}
-details.sec[open]>summary::after{transform:rotate(-135deg);top:26px}
-details.sec>summary span{font-weight:600;font-size:15px}
-details.sec>summary em{font-style:normal;font-weight:400;color:var(--mut);font-size:13px;margin-left:4px}
-details.sec>summary small{flex-basis:100%;color:var(--mut);font-size:14px}
-details.sec>div,details.sec>.row{margin-bottom:14px}
-details.sec[open]{padding-bottom:12px}
-.start{margin-top:12px;max-width:68ch}
-.start>summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:44px;display:flex;align-items:center}
-.start ol,.start ul{margin:4px 0 8px;padding-left:22px}.start li{margin:4px 0}.start p{margin:6px 0}
-.dock{display:none}
-@media(max-width:880px){.dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);font:600 16px/1.3 Barlow,sans-serif;transform:translateY(110%);transition:transform .2s}
-.dock.show{transform:none}.dock b{font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--acc)}.dock button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);min-height:40px;padding:6px 12px}body{padding-bottom:72px}}
-@media(prefers-reduced-motion:reduce){details.sec>summary::after{transition:none}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:7px 6px}}
-</style></head><body>
+<header class="page-band">
+  <div class="page-width page-header">
+    <h1>Rifle Zero Calculator</h1>
+    <p class="lede">Works out where your bullet will hit, so you can zero your scope with fewer shots.</p>
+    <details class="guide">
+      <summary>New to this? How to use it</summary>
+      <ol>
+        <li>Pick your cartridge, then check the speed and BC against your ammo box.</li>
+        <li>Choose your sight setup and the distance you want to be zeroed at.</li>
+        <li>The big result tells you where your shots should land at your target distance.</li>
+        <li>Shoot a group, then use <b>Sight-in clicks</b> below to see which way and how far to turn your scope.</li>
+      </ol>
+      <p>Tap any <span class="help-button help-button--inline" aria-hidden="true">?</span> for an explanation. Grayed-out boxes aren't needed with your current choices.</p>
+    </details>
+  </div>
+</header>
 
-<header class="band"><div class="wrap top">
-<h1>Rifle Zero Calculator</h1>
-<p class="sub">Works out where your bullet will hit, so you can zero your scope with fewer shots.</p>
-<details class="start"><summary>New to this? How to use it</summary><ol>
-<li>Pick your cartridge, then check the speed and BC against your ammo box.</li>
-<li>Choose your sight setup and the distance you want to be zeroed at.</li>
-<li>The big result tells you where your shots should land at your target distance.</li>
-<li>Shoot a group, then use <b>Sight-in clicks</b> below to see which way and how far to turn your scope.</li>
-</ol><p>Tap any <span class="i ex" aria-hidden="true">?</span> for an explanation. Grayed-out boxes aren't needed with your current choices.</p></details>
-</div></header>
+<main class="page-band page-band--flush-top">
+  <div class="page-width calculator-layout">
+    <form id="calculator-form" autocomplete="off">
+      <fieldset>
+        <legend>Your ammo</legend>
+        <div class="field-grid">
+          <div class="field--wide" data-help="cartridge-preset"><label for="cartridge-preset">Pick your cartridge</label><select id="cartridge-preset"><option value="">Choose a load…</option></select></div>
+          <div data-help="muzzle-velocity"><label for="muzzle-velocity">Bullet speed (fps)</label><input id="muzzle-velocity" type="number" inputmode="decimal" value="2650"></div>
+          <div data-help="bullet-weight"><label for="bullet-weight">Bullet weight (grains)</label><input id="bullet-weight" type="number" inputmode="decimal" value="168"></div>
+          <div data-help="ballistic-coefficient"><label for="ballistic-coefficient">Ballistic coefficient</label><input id="ballistic-coefficient" type="number" inputmode="decimal" step="0.001" value="0.462"></div>
+          <div data-help="drag-model"><label for="drag-model">BC type</label><select id="drag-model"><option>G1</option><option>G7</option></select></div>
+          <div class="field--wide" data-help="velocity-source"><label for="velocity-source">Where is the speed from?</label><select id="velocity-source"><option value="box">Ammo box or maker's website</option><option value="chrono">I measured it from my rifle</option></select></div>
+          <div data-help="barrel-length"><label for="barrel-length">Your barrel length (in)</label><input id="barrel-length" type="number" inputmode="decimal" step="0.5" value="24"></div>
+          <div data-help="test-barrel-length"><label for="test-barrel-length">Ammo test barrel (in)</label><input id="test-barrel-length" type="number" inputmode="decimal" step="0.5" value="24"></div>
+          <div class="field--wide" data-help="fps-per-inch"><label for="fps-per-inch">Speed change per inch (fps)</label><input id="fps-per-inch" type="number" inputmode="decimal" value="25"></div>
+          <p class="velocity-note field--wide" id="velocity-note"></p>
+        </div>
+      </fieldset>
 
-<main class="band" style="padding-top:0"><div class="wrap main">
-<form id="f" autocomplete="off">
-<fieldset><legend>Your ammo</legend><div class="g">
-<div class="w" data-tip="preset"><label for="preset">Pick your cartridge</label><select id="preset"></select></div>
-<div data-tip="mv"><label for="mv">Bullet speed (fps)</label><input id="mv" type="number" inputmode="decimal" value="2650"></div>
-<div data-tip="wt"><label for="wt">Bullet weight (grains)</label><input id="wt" type="number" inputmode="decimal" value="168"></div>
-<div data-tip="bc"><label for="bc">Ballistic coefficient</label><input id="bc" type="number" inputmode="decimal" step="0.001" value="0.462"></div>
-<div data-tip="model"><label for="model">BC type</label><select id="model"><option>G1</option><option>G7</option></select></div>
-<div class="w" data-tip="vsrc"><label for="vsrc">Where is the speed from?</label><select id="vsrc"><option value="box">Ammo box or maker's website</option><option value="chrono">I measured it from my rifle</option></select></div>
-<div data-tip="bl"><label for="bl">Your barrel length (in)</label><input id="bl" type="number" inputmode="decimal" step="0.5" value="24"></div>
-<div data-tip="tb"><label for="tb">Ammo test barrel (in)</label><input id="tb" type="number" inputmode="decimal" step="0.5" value="24"></div>
-<div class="w" data-tip="fpi"><label for="fpi">Speed change per inch (fps)</label><input id="fpi" type="number" inputmode="decimal" value="25"></div>
-<p class="effv w" id="effv"></p>
-</div></fieldset>
-<fieldset><legend>Your rifle and scope</legend><div class="g">
-<div class="w" data-tip="shp"><label for="shp">Sight setup</label><select id="shp"><option value="1.5">Scope on a hunting rifle</option><option value="2.6">Scope or red dot on an AR-15</option><option value="0.9">Iron sights on a rifle</option><option value="">I'll measure it myself</option></select></div>
-<div data-tip="sh"><label for="sh">Sight height (in)</label><input id="sh" type="number" inputmode="decimal" step="0.1" value="1.5"></div>
-<div data-tip="zr"><label for="zr">Zero distance (yd)</label><input id="zr" type="number" inputmode="decimal" value="100"></div>
-<div class="w" data-tip="turret"><label for="turret">Scope click value</label><select id="turret">
-<option value="moa:0.25">¼ MOA per click (most common)</option><option value="moa:0.125">⅛ MOA per click</option><option value="moa:0.5">½ MOA per click</option><option value="moa:1">1 MOA per click</option><option value="mil:0.1">0.1 MIL / MRAD per click</option><option value="mil:0.05">0.05 MIL / MRAD per click</option></select></div>
-</div></fieldset>
-<details class="sec"><summary><span>Weather and wind <em>optional</em></span><small id="wxs"></small></summary><div class="g">
-<div data-tip="temp"><label for="temp">Temperature (°F)</label><input id="temp" type="number" inputmode="decimal" value="59"></div>
-<div data-tip="alt"><label for="alt">Altitude (ft)</label><input id="alt" type="number" inputmode="decimal" value="0"></div>
-<div data-tip="ws"><label for="ws">Wind speed (mph)</label><input id="ws" type="number" inputmode="decimal" value="0"></div>
-<div data-tip="wd"><label for="wd">Wind from</label><select id="wd"></select></div>
-<div data-tip="inc"><label for="inc">Uphill / downhill (°)</label><input id="inc" type="number" inputmode="decimal" value="0"></div>
-<div data-tip="rh"><label for="rh">Humidity (%)</label><input id="rh" type="number" inputmode="decimal" value="50"></div>
-<div class="w" data-tip="press"><label for="press">Station pressure (inHg)</label><input id="press" type="number" inputmode="decimal" step="0.01" placeholder="Optional"></div>
-</div></details>
-<details class="sec"><summary><span>Chart settings <em>optional</em></span><small id="chs"></small></summary><div class="g">
-<div data-tip="chk"><label for="chk">Check distance (yd)</label><input id="chk" type="number" inputmode="decimal" value="25"></div>
-<div data-tip="vital"><label for="vital">Target vital zone (in)</label><input id="vital" type="number" inputmode="decimal" value="8"></div>
-<div data-tip="maxr"><label for="maxr">Chart goes to (yd)</label><input id="maxr" type="number" inputmode="decimal" value="500"></div>
-<div data-tip="step"><label for="step">Row every (yd)</label><select id="step"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></div>
-</div></details>
-<details class="sec"><summary><span>Saved rifles</span><small id="svs"></small></summary>
-<div class="row"><div><label for="prof">Load a saved rifle</label><select id="prof"><option value="">—</option></select></div><button type="button" id="del">Delete</button></div>
-<div class="row" style="margin-top:10px"><div><label for="pname">Save what's entered now as</label><input id="pname" placeholder="e.g. Deer rifle .308"></div><button type="button" id="save" class="pri">Save</button></div>
-<p class="hint" id="saved" role="status"></p>
-<button type="button" id="reset" style="margin-top:6px">Start over with default values</button>
-</details>
-</form>
+      <fieldset>
+        <legend>Your rifle and scope</legend>
+        <div class="field-grid">
+          <div class="field--wide" data-help="sight-setup"><label for="sight-setup">Sight setup</label><select id="sight-setup"><option value="1.5">Scope on a hunting rifle</option><option value="2.6">Scope or red dot on an AR-15</option><option value="0.9">Iron sights on a rifle</option><option value="">I'll measure it myself</option></select></div>
+          <div data-help="sight-height"><label for="sight-height">Sight height (in)</label><input id="sight-height" type="number" inputmode="decimal" step="0.1" value="1.5"></div>
+          <div data-help="zero-range"><label for="zero-range">Zero distance (yd)</label><input id="zero-range" type="number" inputmode="decimal" value="100"></div>
+          <div class="field--wide" data-help="turret"><label for="turret">Scope click value</label><select id="turret">
+            <option value="moa:0.25">¼ MOA per click (most common)</option>
+            <option value="moa:0.125">⅛ MOA per click</option>
+            <option value="moa:0.5">½ MOA per click</option>
+            <option value="moa:1">1 MOA per click</option>
+            <option value="mil:0.1">0.1 MIL / MRAD per click</option>
+            <option value="mil:0.05">0.05 MIL / MRAD per click</option>
+          </select></div>
+        </div>
+      </fieldset>
 
-<section class="res" aria-live="polite">
-<div class="card">
-<div class="hint" id="lead">At the check distance, your bullet should hit</div>
-<div class="big" id="bigr">—</div>
-<div class="hint" id="bigs"></div>
-<div class="stats" id="stats"></div>
-<div class="fig"><svg id="chart" role="img" aria-label="Bullet path relative to line of sight"></svg></div>
-<p class="hint">Bullet path in inches above or below your line of sight. Orange dots are the zero crossings; the shaded strip is ± half your vital zone.</p>
-</div>
-</section>
-</div></main>
+      <details class="collapsible">
+        <summary><span>Weather and wind <em>optional</em></span><small id="weather-summary"></small></summary>
+        <div class="field-grid">
+          <div data-help="temperature"><label for="temperature">Temperature (°F)</label><input id="temperature" type="number" inputmode="decimal" value="59"></div>
+          <div data-help="altitude"><label for="altitude">Altitude (ft)</label><input id="altitude" type="number" inputmode="decimal" value="0"></div>
+          <div data-help="wind-speed"><label for="wind-speed">Wind speed (mph)</label><input id="wind-speed" type="number" inputmode="decimal" value="0"></div>
+          <div data-help="wind-clock"><label for="wind-clock">Wind from</label><select id="wind-clock">
+            <option value="1">1</option><option value="2">2</option><option value="3" selected>3 (from right)</option><option value="4">4</option>
+            <option value="5">5</option><option value="6">6 (tail)</option><option value="7">7</option><option value="8">8</option>
+            <option value="9">9 (from left)</option><option value="10">10</option><option value="11">11</option><option value="12">12 (head)</option>
+          </select></div>
+          <div data-help="inclination"><label for="inclination">Uphill / downhill (°)</label><input id="inclination" type="number" inputmode="decimal" value="0"></div>
+          <div data-help="humidity"><label for="humidity">Humidity (%)</label><input id="humidity" type="number" inputmode="decimal" value="50"></div>
+          <div class="field--wide" data-help="station-pressure"><label for="station-pressure">Station pressure (inHg)</label><input id="station-pressure" type="number" inputmode="decimal" step="0.01" placeholder="Optional"></div>
+        </div>
+      </details>
 
-<div class="dock" id="dock" aria-hidden="true"><span id="docktx"></span><button type="button" id="dockgo">See chart</button></div>
-<section class="band" style="padding-top:0"><div class="wrap">
-<h2>Dope card</h2>
-<p class="sub">What to dial on your scope at each distance, for the conditions above.</p>
-<details class="start" style="margin-bottom:12px"><summary>How to read this table</summary><ul>
-<li><b>Path</b>: inches the bullet is above (+) or below (−) where you aim.</li>
-<li><b>Elevation</b>: how far to turn the top turret. U = up, D = down. <b>Clicks</b> uses your scope's click value.</li>
-<li><b>Wind drift</b>: how far the wind pushes the bullet. <b>Wind dial</b>: which way and how far to turn the side turret to make up for it, or aim that far into the wind instead.</li>
-<li><b>Energy</b>: hitting power. Many hunters want 1,000 ft-lb or more for deer and 1,500 for elk.</li>
-<li>The orange row is your zero distance; the blue row is your check distance.</li>
-</ul></details>
-<div class="scroll"><table id="tbl"></table></div>
-</div></section>
+      <details class="collapsible">
+        <summary><span>Chart settings <em>optional</em></span><small id="chart-settings-summary"></small></summary>
+        <div class="field-grid">
+          <div data-help="check-range"><label for="check-range">Check distance (yd)</label><input id="check-range" type="number" inputmode="decimal" value="25"></div>
+          <div data-help="vital-zone"><label for="vital-zone">Target vital zone (in)</label><input id="vital-zone" type="number" inputmode="decimal" value="8"></div>
+          <div data-help="chart-range"><label for="chart-range">Chart goes to (yd)</label><input id="chart-range" type="number" inputmode="decimal" value="500"></div>
+          <div data-help="row-step"><label for="row-step">Row every (yd)</label><select id="row-step"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></div>
+        </div>
+      </details>
 
-<section class="band" style="padding-top:0"><div class="wrap tools">
-<div class="card">
-<h2>Sight-in clicks</h2>
-<p class="hint">Shoot 3 to 5 careful shots at one aim point. Measure from where you aimed to the middle of the group.</p>
-<div class="g" style="margin-top:12px">
-<div class="w" data-tip="cd"><label for="cd">Distance to target (yd)</label><input id="cd" type="number" inputmode="decimal" value="25"></div>
-<div data-tip="cv"><label for="cv">Group is (in)</label><input id="cv" type="number" inputmode="decimal" step="0.1" value="1.5"></div>
-<div><label for="cvd">Vertical</label><select id="cvd"><option value="-1">Low</option><option value="1">High</option></select></div>
-<div data-tip="chz"><label for="chz">Group is (in)</label><input id="chz" type="number" inputmode="decimal" step="0.1" value="0.75"></div>
-<div><label for="chd">Horizontal</label><select id="chd"><option value="-1">Left</option><option value="1">Right</option></select></div>
-<div class="w" data-tip="ctr"><label class="chk"><input type="checkbox" id="ctr" checked> I'm zeroing short (for example at 25 yd for a 100 yd zero)</label></div>
-</div>
-<div class="out" id="cout">—</div>
-</div>
-<div class="card">
-<h2>Best hunting zero</h2>
-<p class="hint">Maximum point-blank range: the zero that keeps the bullet inside your vital zone the longest, so you can hold dead on without adjusting.</p>
-<div class="out" id="mout">—</div>
-</div>
-</div>
-<div class="wrap"><p class="note" style="margin-top:22px">Point-mass solver with standard G1/G7 drag tables. Results are estimates: always confirm your zero on paper. Quick-fill loads are typical published figures, so check them against your box. MOA here is true MOA (1.047″ at 100 yd); 1 MIL is 3.6″ at 100 yd.</p></div>
+      <details class="collapsible">
+        <summary><span>Saved rifles</span><small id="profiles-summary"></small></summary>
+        <div class="inline-row"><div><label for="saved-profile">Load a saved rifle</label><select id="saved-profile"><option value="">—</option></select></div><button type="button" id="delete-profile">Delete</button></div>
+        <div class="inline-row inline-row--spaced"><div><label for="profile-name">Save what's entered now as</label><input id="profile-name" placeholder="e.g. Deer rifle .308"></div><button type="button" id="save-profile" class="button--primary">Save</button></div>
+        <p class="hint" id="profile-status" role="status"></p>
+        <button type="button" id="reset-defaults" class="reset-button">Start over with default values</button>
+      </details>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <div class="card" id="results-card">
+        <div class="hint" id="result-lead">At the check distance, your bullet should hit</div>
+        <div class="headline-result" id="result-headline">—</div>
+        <div class="hint" id="result-detail"></div>
+        <div class="stat-grid" id="result-stats"></div>
+        <div class="chart-frame"><svg id="trajectory-chart" role="img" aria-label="Bullet path relative to line of sight"></svg></div>
+        <p class="hint">Bullet path in inches above or below your line of sight. Orange dots are the zero crossings; the shaded strip is ± half your vital zone.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="result-dock" id="result-dock" aria-hidden="true"><span id="result-dock-text"></span><button type="button" id="result-dock-button">See chart</button></div>
+
+<section class="page-band page-band--flush-top">
+  <div class="page-width">
+    <h2>Dope card</h2>
+    <p class="lede">What to dial on your scope at each distance, for the conditions above.</p>
+    <details class="guide guide--table">
+      <summary>How to read this table</summary>
+      <ul>
+        <li><b>Path</b>: inches the bullet is above (+) or below (−) where you aim.</li>
+        <li><b>Elevation</b>: how far to turn the top turret. U = up, D = down. <b>Clicks</b> uses your scope's click value.</li>
+        <li><b>Wind drift</b>: how far the wind pushes the bullet. <b>Wind dial</b>: which way and how far to turn the side turret to make up for it, or aim that far into the wind instead.</li>
+        <li><b>Energy</b>: hitting power. Many hunters want 1,000 ft-lb or more for deer and 1,500 for elk.</li>
+        <li>The orange row is your zero distance; the blue row is your check distance.</li>
+      </ul>
+    </details>
+    <div class="table-scroll"><table id="dope-card"></table></div>
+  </div>
 </section>
 
-<script>
-{
-const $=id=>document.getElementById(id);
-const G1=[[0,.2629],[.05,.2558],[.1,.2487],[.15,.2413],[.2,.2344],[.25,.2278],[.3,.2214],[.35,.2155],[.4,.2104],[.45,.2061],[.5,.2032],[.55,.202],[.6,.2034],[.7,.2165],[.725,.223],[.75,.2313],[.775,.2417],[.8,.2546],[.825,.2706],[.85,.2901],[.875,.3136],[.9,.3415],[.925,.3734],[.95,.4084],[.975,.4448],[1,.4805],[1.025,.5136],[1.05,.5427],[1.075,.5677],[1.1,.5883],[1.125,.6053],[1.15,.6191],[1.2,.6393],[1.25,.6518],[1.3,.6589],[1.35,.6621],[1.4,.6625],[1.45,.6607],[1.5,.6573],[1.55,.6528],[1.6,.6474],[1.65,.6413],[1.7,.6347],[1.75,.628],[1.8,.621],[1.85,.6141],[1.9,.6072],[1.95,.6003],[2,.5934],[2.05,.5867],[2.1,.5804],[2.15,.5743],[2.2,.5685],[2.25,.563],[2.3,.5577],[2.35,.5527],[2.4,.5481],[2.45,.5438],[2.5,.5397],[2.6,.5325],[2.7,.5264],[2.8,.5211],[2.9,.5168],[3,.5133],[3.2,.5084],[3.4,.5054],[3.6,.503],[3.8,.5016],[4,.5006],[4.5,.4993],[5,.4988]];
-const G7=[[0,.1198],[.1,.1196],[.2,.1193],[.3,.1194],[.4,.1193],[.5,.1194],[.6,.1194],[.65,.1197],[.7,.1202],[.725,.1207],[.75,.1215],[.775,.1226],[.8,.1242],[.825,.1266],[.85,.1306],[.875,.1368],[.9,.1464],[.925,.166],[.95,.2054],[.975,.2993],[1,.3803],[1.025,.4015],[1.05,.4043],[1.075,.4034],[1.1,.4014],[1.125,.3987],[1.15,.3955],[1.2,.3884],[1.25,.381],[1.3,.3732],[1.35,.3657],[1.4,.358],[1.5,.344],[1.6,.3315],[1.7,.3209],[1.8,.3117],[1.9,.3042],[2,.298],[2.1,.2922],[2.2,.2864],[2.3,.2807],[2.4,.2752],[2.5,.2697],[2.6,.2643],[2.7,.2588],[2.8,.2533],[2.9,.2479],[3,.2424],[3.2,.2313],[3.4,.2205],[3.6,.2106],[3.8,.2017],[4,.1935],[4.5,.1765],[5,.1618]];
-// name, box fps, grains, BC, model, test barrel in, fps per inch
-const P=[['.22 LR 40 gr (rifle)',1200,40,.125,'G1',24,5],['.223 Rem 55 gr FMJ',3240,55,.243,'G1',24,25],['5.56 NATO 62 gr M855',3020,62,.304,'G1',20,25],['.300 Blackout 110 gr',2350,110,.29,'G1',16,20],['7.62×39 123 gr',2350,123,.295,'G1',20,20],['.243 Win 95 gr',3100,95,.4,'G1',24,30],['6.5 Creedmoor 140 gr ELD-M',2710,140,.326,'G7',24,25],['.270 Win 130 gr',3060,130,.4,'G1',24,30],['7mm Rem Mag 162 gr ELD-X',2940,162,.631,'G1',24,35],['.308 Win 168 gr BTHP',2650,168,.462,'G1',24,25],['.30-06 150 gr',2910,150,.4,'G1',24,25],['.300 Win Mag 180 gr',2960,180,.5,'G1',24,35],['.45-70 300 gr',1880,300,.29,'G1',24,15],['9mm 124 gr (carbine)',1250,124,.15,'G1',16,10],['12 ga 1 oz rifled slug',1600,437.5,.07,'G1',26,5]];
-const YD=.9144,IN=.0254,FPS=.3048,MPH=.44704;
-const F=['mv','wt','bc','model','vsrc','bl','tb','fpi','shp','sh','zr','turret','temp','alt','rh','press','ws','wd','inc','chk','maxr','step','vital'];
-$('preset').innerHTML='<option value="">Choose a load…</option>'+P.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
-$('wd').innerHTML=Array.from({length:12},(_,i)=>{const h=i+1,n=h==12?'12 (head)':h==6?'6 (tail)':h==3?'3 (from right)':h==9?'9 (from left)':h;return `<option value="${h}"${h==3?' selected':''}>${n}</option>`}).join('');
+<section class="page-band page-band--flush-top">
+  <div class="page-width tool-grid">
+    <div class="card">
+      <h2>Sight-in clicks</h2>
+      <p class="hint">Shoot 3 to 5 careful shots at one aim point. Measure from where you aimed to the middle of the group.</p>
+      <div class="field-grid field-grid--spaced">
+        <div class="field--wide" data-help="sight-in-distance"><label for="sight-in-distance">Distance to target (yd)</label><input id="sight-in-distance" type="number" inputmode="decimal" value="25"></div>
+        <div data-help="group-vertical"><label for="group-vertical">Group is (in)</label><input id="group-vertical" type="number" inputmode="decimal" step="0.1" value="1.5"></div>
+        <div><label for="group-vertical-direction">Vertical</label><select id="group-vertical-direction"><option value="-1">Low</option><option value="1">High</option></select></div>
+        <div data-help="group-horizontal"><label for="group-horizontal">Group is (in)</label><input id="group-horizontal" type="number" inputmode="decimal" step="0.1" value="0.75"></div>
+        <div><label for="group-horizontal-direction">Horizontal</label><select id="group-horizontal-direction"><option value="-1">Left</option><option value="1">Right</option></select></div>
+        <div class="field--wide" data-help="is-zeroing-short"><label class="checkbox-label"><input type="checkbox" id="is-zeroing-short" checked> I'm zeroing short (for example at 25 yd for a 100 yd zero)</label></div>
+      </div>
+      <div class="tool-result" id="sight-in-result">—</div>
+    </div>
+    <div class="card">
+      <h2>Best hunting zero</h2>
+      <p class="hint">Maximum point-blank range: the zero that keeps the bullet inside your vital zone the longest, so you can hold dead on without adjusting.</p>
+      <div class="tool-result" id="best-zero-result">—</div>
+    </div>
+  </div>
+  <div class="page-width">
+    <p class="footnote">Point-mass solver with standard G1/G7 drag tables. Results are estimates: always confirm your zero on paper. Quick-fill loads are typical published figures, so check them against your box. MOA here is true MOA (1.047″ at 100 yd); 1 MIL is 3.6″ at 100 yd.</p>
+  </div>
+</section>
 
-const TIPS={
-preset:"Choose the closest match to your ammo. It fills in typical numbers for speed, weight and BC. Then look at your ammo box: if its numbers are different, type them in.",
-mv:"How fast the bullet leaves the barrel, in feet per second. It's printed on most ammo boxes, often labeled “muzzle velocity” or “MV”. This number matters most for accurate results.",
-wt:"Printed on the box, for example “168 gr”. It's only used to work out hitting energy.",
-bc:"Ballistic coefficient: how well the bullet cuts through the air, usually between 0.1 and 0.8. Higher means less drop and less wind drift. It's on the box or the maker's website.",
-model:"BCs come in two kinds, G1 and G7. Most boxes list G1. If you see two numbers, the smaller one (about 0.2 to 0.35) is G7. Pick the type that matches the number you entered.",
-vsrc:"Ammo makers measure speed in a long test barrel. A shorter barrel shoots slower, and the calculator adjusts for that. If you measured speed from your own rifle with a chronograph, choose that option and barrel length won't matter.",
-bl:"Measure from the end of the muzzle to the closed bolt, or check the rifle maker's specs. Don't include a muzzle brake or suppressor.",
-tb:"The barrel length the ammo maker tested with. It's usually 24″ for rifle ammo. Picking your cartridge above fills in a typical value.",
-fpi:"How much speed the bullet loses per inch of shorter barrel. It's about 25 for most rifles, 30 to 35 for magnums, and 5 for .22 LR. Leave it alone if you're not sure.",
-shp:"How high the sight sits above the barrel changes where shots land up close. Pick your setup for a typical value, or choose to measure it yourself.",
-sh:"Measure from the center of the scope's front lens straight down to the center of the barrel. Pick “I'll measure it myself” above to type in your own number.",
-zr:"The distance where your bullet hits exactly where you aim. 100 yd is most common for scoped rifles, 50 yd for ARs and .22s, and hunters often use 200 yd. “Best hunting zero” at the bottom of the page suggests one.",
-turret:"Printed on your scope's adjustment caps, for example “¼ MOA” or “1 click = ¼ in at 100 yd” (the same thing). “0.1 MRAD” means 0.1 MIL.",
-temp:"Air temperature where you're shooting. Cold air is thicker, so bullets drop a little more.",
-alt:"Height above sea level where you're shooting. Air is thinner up high, so bullets drop less. Many weather and compass apps show it.",
-press:"Leave this blank unless you have a weather meter such as a Kestrel. Use the raw station reading, not the sea-level pressure from a weather report. When this is filled in, altitude isn't needed.",
-rh:"Humidity has a tiny effect. 50% is fine if you're not sure.",
-ws:"Wind pushes the bullet sideways. Leave it at 0 for calm days. The wind columns in the table show how much to adjust for it.",
-wd:"Picture a clock with your target at 12. Wind blowing from your right is 3 o'clock, and from your left is 9. Wind straight from 12 or 6 hardly moves the bullet sideways.",
-inc:"Shooting steeply up or down a hill makes bullets hit a little high. Leave it at 0 on flat ground. It only matters past about 15°.",
-chk:"The distance of the target you're shooting at today. Many people zero at a short range like 25 yd. The big result shows where shots should land there so you end up zeroed at your zero distance.",
-maxr:"How far out the chart and table go.",
-step:"The gap in yards between rows in the dope card.",
-vital:"The size of the area you need to hit: about 8″ for deer, 10″ for elk, and 4″ for coyotes and varmints. It's used for point-blank range and the shaded strip on the chart.",
-cd:"How far away the target you just shot at was.",
-cv:"Measure straight up or down from where you aimed to the middle of your group, then choose whether the group was low or high.",
-chz:"Measure straight left or right from where you aimed to the middle of your group, then choose which side it was on.",
-ctr:"Leave this on if you're shooting closer than your zero distance. At 25 yd, a 100 yd zero should hit a little low, so the clicks account for that. If your target is at your zero distance, it makes no difference."};
-const WHY={bl:"Not needed: speed was measured from your rifle",tb:"Not needed: speed was measured from your rifle",fpi:"Not needed: speed was measured from your rifle",sh:"Set by your sight setup",alt:"Not needed: using station pressure",wd:"Not needed: no wind"};
-for(const w of document.querySelectorAll('[data-tip]')){const k=w.dataset.tip,l=w.querySelector('label');if(!l||!TIPS[k])continue;
-  const h=document.createElement('div');h.className='lh';l.before(h);h.append(l);
-  const b=document.createElement('button');b.type='button';b.className='i';b.textContent='?';b.setAttribute('aria-label','What is this?');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','tip-'+k);h.append(b);
-  const p=document.createElement('p');p.className='tip';p.id='tip-'+k;p.hidden=true;p.textContent=TIPS[k];w.append(p);
-  if(WHY[k]){const y=document.createElement('div');y.className='why';y.textContent=WHY[k];w.append(y)}
-  b.addEventListener('click',()=>{const o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o);w.classList.toggle('tipped',o)});}
-const off=(id,on)=>{const e=$(id);e.disabled=on;e.closest('[data-tip]').classList.toggle('off',on)};
-function deps(){
-  const ch=$('vsrc').value=='chrono';for(const id of ['bl','tb','fpi'])off(id,ch);
-  const sp=$('shp').value;if(sp)$('sh').value=sp;off('sh',!!sp);
-  off('alt',num('press')>0);off('wd',!(num('ws')>0));
-  const wtxt=num('ws')>0?`${num('ws')} mph wind from ${$('wd').value} o'clock`:'no wind';
-  $('wxs').textContent=`${num('temp')}°F · ${num('press')>0?num('press')+' inHg':(num('alt')?num('alt')+' ft':'sea level')} · ${wtxt}${num('inc')?' · '+num('inc')+'° angle':''}`;
-  $('chs').textContent=`Target at ${num('chk')} yd · ${num('vital')}″ vital zone · chart to ${num('maxr')} yd`;
-}
-const cdOf=(t,m)=>{if(m<=t[0][0])return t[0][1];let lo=0,hi=t.length-1;if(m>=t[hi][0])return t[hi][1];while(hi-lo>1){const mid=(lo+hi)>>1;if(t[mid][0]>m)hi=mid;else lo=mid}const a=t[lo],b=t[hi];return a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0])};
-const num=id=>parseFloat($(id).value);
-
-function setup(){
-  const T=(num('temp')-32)*5/9+273.15,Tc=T-273.15,pr=num('press');
-  const P0=pr>0?pr*3386.389:101325*Math.pow(1-2.25577e-5*(num('alt')||0)*.3048,5.25588);
-  const pv=Math.min(Math.max(num('rh')||0,0),100)/100*610.78*10**(7.5*Tc/(Tc+237.3));
-  const rho=(P0-pv)/(287.058*T)+pv/(461.495*T);
-  const cl=(+$('wd').value)*Math.PI/6,w=(num('ws')||0)*MPH,[u,v]=$('turret').value.split(':');
-  const bl=num('bl'),tb=num('tb'),fpi=num('fpi')||0,adj=$('vsrc').value=='box'&&bl>0&&tb>0?(bl-tb)*fpi:0,mv=num('mv')+adj;
-  $('effv').innerHTML=adj?`Speed used: <b>${mv.toFixed(0)} fps</b> (${adj>0?'+':'−'}${Math.abs(adj).toFixed(0)} fps for your ${bl}″ barrel)`:`Speed used: <b>${num('mv')||0} fps</b>${$('vsrc').value=='box'?' (no barrel adjustment)':''}`;
-  return {v0:mv*FPS,sh:num('sh')*IN,k:.5*rho*(Math.PI/4)/(num('bc')*703.0696),c:331.3*Math.sqrt(T/273.15),tab:$('model').value=='G7'?G7:G1,inc:(num('inc')||0)*Math.PI/180,wx:-w*Math.cos(cl),wz:-w*Math.sin(cl),wt:num('wt'),tu:u,tv:+v};
-}
-// point-mass flight in line-of-sight frame; samples every dx metres
-function fly(s,th,xMax,o={}){
-  const phi=o.real?s.inc:0,gx=-9.80665*Math.sin(phi),gy=-9.80665*Math.cos(phi),wx=o.real?s.wx:0,wz=o.real?s.wz:0,dt=.0005;
-  const acc=(vx,vy,vz)=>{const rx=vx-wx,rz=vz-wz,v=Math.hypot(rx,vy,rz),f=s.k*v*cdOf(s.tab,v/s.c);return[-f*rx+gx,-f*vy+gy,-f*rz]};
-  let x=0,y=-s.sh,z=0,vx=s.v0*Math.cos(th),vy=s.v0*Math.sin(th),vz=0,t=0,i=1,yEnd=NaN;const out=[],dx=o.dx||0;
-  while(t<12&&vx>0){
-    const a=acc(vx,vy,vz),hx=vx+a[0]*dt/2,hy=vy+a[1]*dt/2,hz=vz+a[2]*dt/2,b=acc(hx,hy,hz);
-    const nx=x+hx*dt,ny=y+hy*dt,nz=z+hz*dt,nvx=vx+b[0]*dt,nvy=vy+b[1]*dt,nvz=vz+b[2]*dt,s0=Math.hypot(vx,vy,vz),s1=Math.hypot(nvx,nvy,nvz);
-    while(dx&&nx>=i*dx&&i*dx<=xMax+1e-6){const q=(i*dx-x)/(nx-x);out.push({x:i*dx,y:y+(ny-y)*q,z:z+(nz-z)*q,v:s0+(s1-s0)*q,t:t+dt*q});i++}
-    if(nx>=xMax){yEnd=y+(ny-y)*(xMax-x)/(nx-x);break}
-    x=nx;y=ny;z=nz;vx=nvx;vy=nvy;vz=nvz;t+=dt;
-  }
-  out.yEnd=yEnd;return out;
-}
-function zeroAngle(s,zx){
-  const f=th=>fly(s,th,zx).yEnd;let a=s.sh/zx,b=a+.002,fa=f(a),fb=f(b);
-  for(let i=0;i<30&&Math.abs(fb)>1e-7;i++){if(!isFinite(fa)||!isFinite(fb)||fb==fa)return NaN;const n=b-fb*(b-a)/(fb-fa);a=b;fa=fb;b=n;fb=f(b)}
-  return isFinite(fb)?b:NaN;
-}
-const ipm=(yd,u)=>u=='mil'?.036*yd:1.047*yd/100; // inches per unit at distance
-const f1=v=>Math.abs(v).toFixed(1),f2=v=>Math.abs(v).toFixed(2);
-const ud=v=>(v>=0?'U ':'D ')+f1(v),lr=v=>(v>=0?'R ':'L ')+f1(v);
-function band(s,th,r,limYd){ // range where |path| <= r
-  const tr=fly(s,th,limYd*YD,{dx:YD});let a=null,b=null;
-  for(const p of tr){if(a==null&&p.y>=-r)a=p.x;if(a!=null&&p.y<-r){b=p.x;break}}
-  return {a:a==null?null:a/YD,b:b==null?null:b/YD,peak:Math.max(...tr.map(p=>p.y))};
-}
-let last=null;
-function calc(){
-  deps();const s=setup(),zr=num('zr'),maxr=Math.min(Math.max(num('maxr')||100,50),2000),step=+$('step').value,chk=num('chk'),r=(num('vital')||6)/2*IN;
-  if(!(s.v0>0&&s.k>0&&isFinite(s.k)&&zr>0&&s.sh>=0)){fail('Fill in velocity, BC, sight height and zero distance.');return}
-  const th=zeroAngle(s,zr*YD);if(!isFinite(th)){fail('This load can’t reach a '+zr+' yd zero. Try a shorter zero distance.');return}
-  const lim=Math.max(maxr,chk||0,zr),real=fly(s,th,lim*YD,{dx:YD,real:true}),geo=fly(s,th,lim*YD,{dx:YD});
-  if(!real.length){fail('Couldn’t compute a trajectory with these inputs.');return}
-  const zeros=[];for(let i=1;i<geo.length;i++){const p=geo[i-1],q=geo[i];if((p.y<0)!=(q.y<0))zeros.push((p.x+(q.x-p.x)*(-p.y)/(q.y-p.y))/YD)}
-  let pk=geo[0];for(const p of geo)if(p.y>pk.y)pk=p;
-  const at=yd=>real[Math.round(yd)-1]||null,g=yd=>geo[Math.round(yd)-1]||null;
-  last={s,th,zr,geo,real,r,maxr,zeros,pk,chk,step,at,g};
-  // headline
-  const c=chk>=1?at(chk):null;
-  if(c){const yi=c.y/IN;$('lead').textContent=`At ${chk} yd, for a ${zr} yd zero, your bullet should hit`;$('bigr').innerHTML=Math.abs(yi)<.05?'<em>Dead on</em>':`<em>${f2(yi)}″</em> ${yi<0?'low':'high'}`;$('bigs').textContent='of your aim point, in the conditions above. Use Sight-in clicks below to get there.';$('docktx').innerHTML=`At ${chk} yd: <b>${Math.abs(yi)<.05?'dead on':f2(yi)+'″ '+(yi<0?'low':'high')}</b>`}
-  else{$('lead').textContent='';$('bigr').textContent='—';$('bigs').textContent='Enter a check distance.'}
-  const near=zeros.find(z=>z<zr-1),far=zeros.find(z=>z>=zr-1),b=band(s,th,r,Math.max(lim,1000));
-  const st=[[near?near.toFixed(0)+' yd':'—','Near zero (bullet rises through sight line)'],[far?far.toFixed(0)+' yd':'—','Far zero'],[(pk.y/IN>0?'+':'')+(pk.y/IN).toFixed(1)+'″','Highest point above sight line, at '+(pk.x/YD).toFixed(0)+' yd'],[b.b?b.b.toFixed(0)+' yd':'—',`Point-blank range for a ${num('vital')||6}″ target`]];
-  $('stats').innerHTML=st.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
-  table();draw();clicks();mpbr(s,r,b);store();
-}
-function fail(m){last=null;$('lead').textContent='';$('bigr').innerHTML=`<span class="err" style="font-size:22px">${m}</span>`;$('bigs').textContent='';$('stats').innerHTML='';$('tbl').innerHTML='';$('chart').innerHTML='';$('cout').textContent='—';$('mout').textContent='—'}
-function table(){
-  const {real,maxr,step,s,zr,chk}=last,u=s.tu,uu=u=='mil'?'MIL':'MOA',rows=[];
-  const ds=new Set();for(let d=step;d<=maxr;d+=step)ds.add(d);ds.add(zr);if(chk>=1&&chk<=maxr)ds.add(chk);
-  for(const d of [...ds].sort((a,b)=>a-b)){const p=real[Math.round(d)-1];if(!p)continue;
-    const yi=p.y/IN,zi=p.z/IN,e=-yi/ipm(d,u),w=-zi/ipm(d,u),cl=Math.round(e/s.tv),v=p.v/FPS;
-    rows.push(`<tr class="${d==zr?'z':d==chk?'c':''}"><td>${d}</td><td>${yi>=0?'+':'−'}${f1(yi)}</td><td>${ud(e)}</td><td>${(cl>=0?'U ':'D ')+Math.abs(cl)}</td><td>${Math.abs(zi)<.05?'0.0':(zi<0?'L ':'R ')+f1(zi)}</td><td>${Math.abs(w)<.05?'0.0':lr(w)}</td><td>${v.toFixed(0)}</td><td>${(s.wt*v*v/450240).toFixed(0)}</td><td>${p.t.toFixed(3)}</td></tr>`)}
-  $('tbl').innerHTML=`<thead><tr><th>Range<br>yd</th><th>Path<br>in</th><th>Elevation<br>${uu}</th><th>Elevation<br>clicks</th><th>Wind drift<br>in</th><th>Wind dial<br>${uu}</th><th>Velocity<br>fps</th><th>Energy<br>ft-lb</th><th>Time<br>s</th></tr></thead><tbody>${rows.join('')}</tbody>`;
-}
-const nice=(span,n)=>{const r=span/n,p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3?2:m<7?5:10)*p};
-function draw(){
-  const sv=$('chart');if(!last){sv.innerHTML='';return}const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
-  const {real,maxr,r,zeros,pk}=last,pts=real.filter(p=>p.x/YD<=maxr+.5).map(p=>({x:p.x/YD,y:p.y/IN})),ri=r/IN;
-  let y0=Math.min(-ri,...pts.map(p=>p.y)),y1=Math.max(ri,...pts.map(p=>p.y));const pad=(y1-y0)*.08;y0-=pad;y1+=pad;
-  const L=44,R=26,T=12,B=28,X=x=>L+(W-L-R)*x/maxr,Y=y=>T+(H-T-B)*(y1-y)/(y1-y0),sm=W<520;
-  const ys=nice(y1-y0,sm?4:6),xs=nice(maxr,sm?4:8);let g='';
-  for(let v=Math.ceil(y0/ys)*ys;v<=y1;v+=ys)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(1)}</text>`;
-  for(let v=xs;v<=maxr;v+=xs)g+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${v}${v+xs>maxr?' yd':''}</text>`;
-  const d=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('');
-  const dots=zeros.filter(z=>z<=maxr).map(z=>`<circle cx="${X(z)}" cy="${Y(0)}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`).join('');
-  sv.innerHTML=`<rect x="${L}" y="${Y(ri)}" width="${W-L-R}" height="${Y(-ri)-Y(ri)}" fill="var(--blue)" opacity=".1"/>${g}<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-dasharray="5 4" opacity=".7"/><text x="${W-R}" y="${Y(0)-7}" text-anchor="end" font-size="12" fill="var(--ink)">line of sight</text><path d="M${X(0)} ${Y(-last.s.sh/IN)}${d.replace(/^M/,'L')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>${dots}`;
-}
-function clicks(){
-  if(!last)return;const {s,g}=last,d=num('cd'),u=s.tu,uu=u=='mil'?'MIL':'MOA';
-  if(!(d>0)){$('cout').textContent='Enter the target distance.';return}
-  const want=$('ctr').checked&&g(d)?g(d).y/IN:0,got=(num('cv')||0)*(+$('cvd').value),gh=(num('chz')||0)*(+$('chd').value);
-  const ev=want-got,wv=-gh,ea=ev/ipm(d,u),wa=wv/ipm(d,u),ec=Math.round(ea/s.tv),wc=Math.round(wa/s.tv);
-  const part=(c,a,p,n)=>c==0?'no change':`${c>0?p:n} ${Math.abs(c)} click${Math.abs(c)==1?'':'s'}`;
-  $('cout').innerHTML=`Elevation: ${part(ec,ea,'UP','DOWN')}<br>Windage: ${part(wc,wa,'RIGHT','LEFT')}<small>${f2(ea)} ${uu} ${ea>=0?'up':'down'}, ${f2(wa)} ${uu} ${wa>=0?'right':'left'}${$('ctr').checked&&want?` · target impact here is ${f2(want)}″ ${want<0?'low':'high'} of aim`:''}. Turn each turret in the direction marked on it.</small>`;
-}
-function mpbr(s,r,cur){
-  let lo=10,hi=800,best=null;
-  for(let i=0;i<22;i++){const z=(lo+hi)/2,th=zeroAngle(s,z*YD);if(!isFinite(th)){hi=z;continue}const pk=Math.max(...fly(s,th,z*YD,{dx:YD}).map(p=>p.y));if(pk>r)hi=z;else{lo=z;best=th}}
-  const v=num('vital')||6;
-  if(best==null){$('mout').textContent='Not available for this load.';return}
-  const b=band(s,best,r,1500);
-  $('mout').innerHTML=`Zero at ${lo.toFixed(0)} yd<small>Hold dead on from ${b.a!=null?b.a.toFixed(0):0} to ${b.b?b.b.toFixed(0):'—'} yd and stay inside a ${v}″ vital zone. The bullet peaks ${(r/IN).toFixed(1)}″ high.${cur.b?` With your ${last.zr} yd zero, point-blank range ends at ${cur.b.toFixed(0)} yd${cur.peak>r?` and the bullet rises ${(cur.peak/IN).toFixed(1)}″, above the zone`:''}.`:''}</small>`;
-}
-// storage
-const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const vals=()=>Object.fromEntries(F.map(id=>[id,$(id).value]));
-const apply=o=>{for(const id of F)if(o&&o[id]!=null)$(id).value=o[id]};
-function profs(sel){const p=ls.get('zc.profiles')||{},n=Object.keys(p).length;$('svs').textContent=n?n+' saved':'Keep settings for each of your rifles';$('prof').innerHTML='<option value="">—</option>'+Object.keys(p).sort().map(n=>{const e=n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');return `<option value="${e}"${n==sel?' selected':''}>${e}</option>`}).join('')}
-function store(){ls.set('zc.last',vals())}
-let tm;const go=()=>{clearTimeout(tm);tm=setTimeout(calc,80)};
-$('f').addEventListener('input',e=>{if(e.target.id=='preset'||e.target.id=='pname'||e.target.id=='prof')return;$('preset').value='';go()});
-$('f').addEventListener('submit',e=>e.preventDefault());
-$('preset').addEventListener('change',e=>{const p=P[e.target.value];if(!p)return;$('mv').value=p[1];$('wt').value=p[2];$('bc').value=p[3];$('model').value=p[4];$('tb').value=p[5];$('fpi').value=p[6];calc();$('preset').value=e.target.value});
-$('prof').addEventListener('change',e=>{const p=(ls.get('zc.profiles')||{})[e.target.value];if(p){apply(p);$('pname').value=e.target.value;calc()}});
-$('save').addEventListener('click',()=>{const n=$('pname').value.trim();if(!n)return $('pname').focus();const p=ls.get('zc.profiles')||{};p[n]=vals();ls.set('zc.profiles',p);profs(n);$('saved').textContent='Saved “'+n+'”.'});
-$('del').addEventListener('click',()=>{const n=$('prof').value;if(!n)return;const p=ls.get('zc.profiles')||{};delete p[n];ls.set('zc.profiles',p);profs('');$('pname').value=''});
-for(const id of ['cd','cv','cvd','chz','chd','ctr'])$(id).addEventListener('input',clicks);
-const DEF=vals(),L=ls.get('zc.last');apply(L);
-if(L&&L.shp==null){const o=[...$('shp').options].find(o=>o.value&&+o.value==+L.sh);$('shp').value=o?o.value:''}
-profs('');
-$('reset').addEventListener('click',()=>{apply(DEF);$('preset').value='';$('prof').value='';$('pname').value='';$('saved').textContent='Back to default values.';calc()});
-const io=new IntersectionObserver(e=>$('dock').classList.toggle('show',!e[0].isIntersecting&&e[0].boundingClientRect.top<0&&$('f').getBoundingClientRect().bottom>innerHeight*.5));io.observe($('bigr'));addEventListener('scroll',()=>{if($('f').getBoundingClientRect().bottom<innerHeight*.5)$('dock').classList.remove('show')},{passive:true});
-$('dockgo').addEventListener('click',()=>$('bigr').closest('.card').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
-const ro=new ResizeObserver(draw);ro.observe($('chart'));
-calc();
-}
-</script>
-</body></html>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

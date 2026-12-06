@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { ANGULAR_UNITS, angularUnitsToClicks, inchesPerAngularUnit } from '../js/domain/angularUnits.js';
+import { buildDopeCardRows, computeEnergyFtLb, listDopeCardRanges } from '../js/domain/dopeCard.js';
+import { computeSightInCorrection } from '../js/domain/sightIn.js';
+import { calculateZeroSolution } from '../js/domain/zeroSolution.js';
+import { parseTurret } from '../js/ui/formInputs.js';
+import { normalizeFormValues } from '../js/ui/profileStorage.js';
+import { chooseNiceStep } from '../js/ui/trajectoryChart.js';
+import { createRifleInputs } from './fixtures.js';
+
+const QUARTER_MOA = { unit: ANGULAR_UNITS.MOA, clickValue: 0.25 };
+
+describe('angular units', () => {
+  it('uses true MOA and milliradians', () => {
+    assert.equal(inchesPerAngularUnit(100, ANGULAR_UNITS.MOA), 1.047);
+    assert.ok(Math.abs(inchesPerAngularUnit(100, ANGULAR_UNITS.MIL) - 3.6) < 1e-12);
+  });
+
+  it('rounds to whole clicks', () => {
+    assert.equal(angularUnitsToClicks(1.1, QUARTER_MOA), 4);
+    assert.equal(angularUnitsToClicks(-0.6, QUARTER_MOA), -2);
+  });
+});
+
+describe('sight-in correction', () => {
+  it('dials up and left for a group that is low and right', () => {
+    const correction = computeSightInCorrection({
+      distanceYards: 100,
+      expectedHeightIn: 0,
+      groupVerticalIn: -1.047,
+      groupHorizontalIn: 2.094,
+      turret: QUARTER_MOA,
+    });
+    assert.equal(correction.elevationClicks, 4);
+    assert.equal(correction.windageClicks, -8);
+  });
+
+  it('aims for the expected low impact when zeroing short', () => {
+    const correction = computeSightInCorrection({
+      distanceYards: 25,
+      expectedHeightIn: -0.63,
+      groupVerticalIn: -0.63,
+      groupHorizontalIn: 0,
+      turret: QUARTER_MOA,
+    });
+    assert.equal(correction.elevationClicks, 0);
+  });
+
+  it('rejects a zero distance', () => {
+    assert.throws(
+      () => computeSightInCorrection({ distanceYards: 0, expectedHeightIn: 0, groupVerticalIn: 0, groupHorizontalIn: 0, turret: QUARTER_MOA }),
+      RangeError,
+    );
+  });
+});
+
+describe('dope card', () => {
+  it('lists evenly spaced ranges plus the zero and check distances', () => {
+    assert.deepEqual(listDopeCardRanges(50, 200, 100, 25), [25, 50, 100, 150, 200]);
+    assert.deepEqual(listDopeCardRanges(100, 300, 175, 0), [100, 175, 200, 300]);
+  });
+
+  it('computes kinetic energy in ft-lb', () => {
+    // Standard published formula: grains × fps² / 450,240 → 168 × 2650² / 450240 ≈ 2620.3.
+    assert.ok(Math.abs(computeEnergyFtLb(168, 2650) - 2620.3) < 0.1);
+  });
+
+  it('marks the zero and check rows and dials nothing at the zero', () => {
+    const solution = calculateZeroSolution(createRifleInputs());
+    if (!solution.isSolved) assert.fail(solution.message);
+    const rows = buildDopeCardRows({
+      yardSamples: solution.fieldSamples,
+      rangesYards: [25, 100, 300],
+      turret: QUARTER_MOA,
+      bulletWeightGrains: 168,
+      zeroRangeYards: 100,
+      checkRangeYards: 25,
+    });
+    assert.deepEqual(rows.map((row) => [row.isCheckRange, row.isZeroRange]), [[true, false], [false, true], [false, false]]);
+    assert.equal(rows[1].elevationClicks, 0);
+    assert.ok(rows[2].elevationClicks > 0);
+  });
+});
+
+describe('form parsing', () => {
+  it('reads turret options', () => {
+    assert.deepEqual(parseTurret('mil:0.1'), { unit: 'mil', clickValue: 0.1 });
+    assert.throws(() => parseTurret('inch:1'));
+  });
+});
+
+describe('saved profiles', () => {
+  it('renames field ids saved by the first version of the page', () => {
+    assert.deepEqual(normalizeFormValues({ mv: '2700', zr: '200', 'zero-range': '300' }), { 'muzzle-velocity': '2700', 'zero-range': '300' });
+  });
+
+  it('ignores corrupt data', () => {
+    assert.equal(normalizeFormValues('nonsense'), null);
+    assert.deepEqual(normalizeFormValues({ mv: 2700 }), {});
+  });
+});
+
+describe('chart axis steps', () => {
+  it('picks 1, 2, 5 or 10 times a power of ten', () => {
+    assert.equal(chooseNiceStep(500, 8), 50);
+    assert.equal(chooseNiceStep(30, 6), 5);
+    assert.equal(chooseNiceStep(1.2, 6), 0.2);
+  });
+});
