@@ -77,6 +77,17 @@ export function applySelectedCartridge() {
 }
 
 /**
+ * Adds "(edited)" to the selected cartridge's name, and restores the plain name on the others.
+ * @param {HTMLSelectElement} select
+ * @param {boolean} isEdited
+ */
+function labelCartridgeOptions(select, isEdited) {
+  for (const option of select.options) {
+    if (option.value) option.textContent = option.value + (option.selected && isEdited ? EDITED_SUFFIX : '');
+  }
+}
+
+/**
  * Shows the selected cartridge's box figures, and marks it "(edited)" once the
  * shooter has typed in their own numbers.
  */
@@ -85,11 +96,8 @@ export function refreshCartridgeSelection() {
   const preset = findCartridgePreset(select.value);
   const isEdited = preset !== null && isCartridgeEdited(preset, readCartridgeFieldValues());
 
-  for (const option of select.options) {
-    if (option.value) option.textContent = option.value + (option.selected && isEdited ? EDITED_SUFFIX : '');
-  }
-  const note = getElement('cartridge-note');
-  note.hidden = preset === null;
+  labelCartridgeOptions(select, isEdited);
+  getElement('cartridge-note').hidden = preset === null;
   getElement('cartridge-note-text').textContent = preset ? describeBoxFigures(preset) : '';
   getButton('restore-cartridge').hidden = !isEdited;
 }
@@ -105,6 +113,7 @@ export function populateCartridgeOptions() {
     option.value = preset.name;
     return option;
   });
-  getSelect(SELECT_ID).append(...options);
-  getSelect(SELECT_ID).value = DEFAULT_CARTRIDGE_NAME;
+  const select = getSelect(SELECT_ID);
+  select.append(...options);
+  select.value = DEFAULT_CARTRIDGE_NAME;
 }
