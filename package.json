@@ -1,1 +1,13 @@
-{"name":"rifle-zeroing-calculator","private":true,"type":"module","scripts":{"test":"node --test"}}
+{
+  "name": "rifle-zeroing-calculator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

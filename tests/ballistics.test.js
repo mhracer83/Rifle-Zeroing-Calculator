@@ -8,7 +8,7 @@ import { findZeroAngle, simulateTrajectory } from '../js/domain/trajectory.js';
 import { findHighestSample, findZeroCrossingsYards, getSampleAtYards } from '../js/domain/trajectoryAnalysis.js';
 import { buildShotConditions } from '../js/domain/zeroSolution.js';
 import { METERS_PER_YARD, metersToInches, yardsToMeters } from '../js/domain/units.js';
-import { createRifleInputs } from './fixtures.js';
+import { createRifleInputs, requirePresent } from './fixtures.js';
 
 const SEA_LEVEL_DRY_AIR = { temperatureF: 59, altitudeFt: 0, humidityPercent: 0, stationPressureInHg: null };
 
@@ -81,19 +81,19 @@ describe('trajectory', () => {
   });
 
   it('samples at each requested interval', () => {
-    const angle = /** @type {number} */ (findZeroAngle(conditions, zeroRangeM));
+    const angle = requirePresent(findZeroAngle(conditions, zeroRangeM), 'a zero angle');
     const { samples } = simulateTrajectory(conditions, angle, yardsToMeters(50), { sampleIntervalM: METERS_PER_YARD });
     assert.equal(samples.length, 50);
     assert.ok(Math.abs(samples[9].rangeM - yardsToMeters(10)) < 1e-9);
   });
 
   it('starts one sight height below the line of sight and crosses it twice', () => {
-    const angle = /** @type {number} */ (findZeroAngle(conditions, zeroRangeM));
+    const angle = requirePresent(findZeroAngle(conditions, zeroRangeM), 'a zero angle');
     const { samples } = simulateTrajectory(conditions, angle, yardsToMeters(300), { sampleIntervalM: METERS_PER_YARD });
     const crossings = findZeroCrossingsYards(samples);
     assert.equal(crossings.length, 2);
     assert.ok(Math.abs(crossings[1] - 100) < 0.01);
-    assert.ok(metersToInches(/** @type {any} */ (getSampleAtYards(samples, 1)).heightM) < 0);
-    assert.ok(/** @type {any} */ (findHighestSample(samples)).heightM > 0);
+    assert.ok(metersToInches(requirePresent(getSampleAtYards(samples, 1), 'a sample at 1 yd').heightM) < 0);
+    assert.ok(requirePresent(findHighestSample(samples), 'a highest sample').heightM > 0);
   });
 });

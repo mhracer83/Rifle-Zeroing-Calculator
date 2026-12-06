@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+
 /** Shared test inputs: the page's defaults, a .308 Win 168 gr load with a 100 yd zero. */
 
 /**
@@ -26,4 +28,16 @@ export function createRifleInputs(overrides = {}) {
     vitalZoneIn: 8,
     ...overrides,
   };
+}
+
+/**
+ * Fails the test with a clear message instead of a cast when a value is missing.
+ * @template T
+ * @param {T | null | undefined} value
+ * @param {string} what Names the missing value in the failure message.
+ * @returns {T}
+ */
+export function requirePresent(value, what) {
+  if (value === null || value === undefined) assert.fail(`Expected ${what}`);
+  return value;
 }

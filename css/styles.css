@@ -172,6 +172,11 @@ button {
 .chart-frame > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chart-label { font-size: 12px; fill: var(--color-muted); }
 .chart-label--ink { fill: var(--color-ink); }
+.chart-gridline { stroke: var(--color-line); }
+.chart-sight-line { stroke: var(--color-ink); stroke-dasharray: 5 4; opacity: .7; }
+.chart-vital-strip { fill: var(--color-support); opacity: .1; }
+.chart-bullet-path { fill: none; stroke: var(--color-accent); stroke-width: 3; stroke-linejoin: round; }
+.chart-zero-marker { fill: var(--color-accent); stroke: var(--color-background); stroke-width: 2; }
 
 /* Dope card */
 .table-scroll { overflow-x: auto; }

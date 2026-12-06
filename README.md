@@ -26,7 +26,12 @@ Then open http://localhost:8000. No build step or dependencies.
 npm test
 ```
 
-Uses Node's built-in test runner (Node 20+). Types are JSDoc-annotated and checked by editors through `jsconfig.json`.
+Uses Node's built-in test runner (Node 20+). Types are JSDoc annotations, checked in strict mode:
+
+```sh
+npm install
+npm run typecheck
+```
 
 ## Structure
 

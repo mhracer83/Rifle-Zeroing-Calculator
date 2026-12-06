@@ -25,13 +25,6 @@ const NICE_STEP_THRESHOLDS = Object.freeze([
 const NICE_STEP_MAX_MULTIPLIER = 10;
 const LABEL_OFFSET_PX = { yAxisGap: 6, yAxisBaseline: 4, xAxisFromBottom: 8, lineOfSightAbove: 7 };
 const ZERO_MARKER_RADIUS_PX = 5;
-const CHART_STYLE = Object.freeze({
-  pathWidthPx: 3,
-  markerOutlinePx: 2,
-  vitalStripOpacity: 0.1,
-  lineOfSightOpacity: 0.7,
-  lineOfSightDash: '5 4',
-});
 const PATH_DECIMALS = 1;
 // Samples sit on whole yards; this keeps the last one when the range is fractional.
 const RANGE_ROUNDING_YARDS = 0.5;
@@ -107,7 +100,7 @@ function createHeightGridlines(scales, tickCount) {
   for (let value = Math.ceil(scales.minHeight / step) * step; value <= scales.maxHeight; value += step) {
     const y = scales.toY(value);
     elements.push(
-      createSvgElement('line', { x1: MARGIN.left, x2: scales.plotRight, y1: y, y2: y, stroke: 'var(--color-line)' }),
+      createSvgElement('line', { x1: MARGIN.left, x2: scales.plotRight, y1: y, y2: y, class: 'chart-gridline' }),
       createSvgElement(
         'text',
         { x: MARGIN.left - LABEL_OFFSET_PX.yAxisGap, y: y + LABEL_OFFSET_PX.yAxisBaseline, 'text-anchor': 'end', class: 'chart-label' },
@@ -148,7 +141,7 @@ function createRangeLabels(scales, maxRangeYards, tickCount, height) {
 function createLineOfSight(scales) {
   const y = scales.toY(0);
   return [
-    createSvgElement('line', { x1: MARGIN.left, x2: scales.plotRight, y1: y, y2: y, stroke: 'var(--color-ink)', 'stroke-dasharray': CHART_STYLE.lineOfSightDash, opacity: CHART_STYLE.lineOfSightOpacity }),
+    createSvgElement('line', { x1: MARGIN.left, x2: scales.plotRight, y1: y, y2: y, class: 'chart-sight-line' }),
     createSvgElement(
       'text',
       { x: scales.plotRight, y: y - LABEL_OFFSET_PX.lineOfSightAbove, 'text-anchor': 'end', class: 'chart-label chart-label--ink' },
@@ -166,7 +159,7 @@ function createBulletPath(data, scales) {
   const commands = data.points.map(
     (point, index) => `${index ? 'L' : 'M'}${scales.toX(point.rangeYards).toFixed(PATH_DECIMALS)} ${scales.toY(point.heightIn).toFixed(PATH_DECIMALS)}`,
   );
-  return createSvgElement('path', { d: commands.join(''), fill: 'none', stroke: 'var(--color-accent)', 'stroke-width': CHART_STYLE.pathWidthPx, 'stroke-linejoin': 'round' });
+  return createSvgElement('path', { d: commands.join(''), class: 'chart-bullet-path' });
 }
 
 /**
@@ -182,8 +175,7 @@ function createVitalStrip(data, scales) {
     y: top,
     width: scales.plotRight - MARGIN.left,
     height: scales.toY(-data.vitalRadiusIn) - top,
-    fill: 'var(--color-support)',
-    opacity: CHART_STYLE.vitalStripOpacity,
+    class: 'chart-vital-strip',
   });
 }
 
@@ -198,9 +190,7 @@ function createZeroMarkers(data, scales) {
       cx: scales.toX(yards),
       cy: scales.toY(0),
       r: ZERO_MARKER_RADIUS_PX,
-      fill: 'var(--color-accent)',
-      stroke: 'var(--color-background)',
-      'stroke-width': CHART_STYLE.markerOutlinePx,
+      class: 'chart-zero-marker',
     }),
   );
 }

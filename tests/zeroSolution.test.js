@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { getSampleAtYards } from '../js/domain/trajectoryAnalysis.js';
 import { calculateZeroSolution, clampChartRange, resolveWind } from '../js/domain/zeroSolution.js';
 import { metersToInches } from '../js/domain/units.js';
-import { createRifleInputs } from './fixtures.js';
+import { createRifleInputs, requirePresent } from './fixtures.js';
 
 /**
  * @param {ReturnType<typeof calculateZeroSolution>} result
@@ -19,7 +19,7 @@ function expectSolved(result) {
  * @param {import('../js/domain/zeroSolution.js').ZeroSolution} solution
  * @param {number} yards
  */
-const heightInAt = (solution, yards) => metersToInches(/** @type {any} */ (getSampleAtYards(solution.fieldSamples, yards)).heightM);
+const heightInAt = (solution, yards) => metersToInches(requirePresent(getSampleAtYards(solution.fieldSamples, yards), `a sample at ${yards} yd`).heightM);
 
 describe('calculateZeroSolution', () => {
   it('matches the original page for the default load at 25 yd', () => {
@@ -40,13 +40,13 @@ describe('calculateZeroSolution', () => {
 
   it('explains when the zero is out of reach', () => {
     const result = calculateZeroSolution(createRifleInputs({ ratedVelocityFps: 1600, ballisticCoefficient: 0.07, zeroRangeYards: 1500 }));
-    assert.equal(result.isSolved, false);
-    assert.match(/** @type {any} */ (result).message, /can’t reach a 1500 yd zero/);
+    if (result.isSolved) assert.fail('Expected the zero to be out of reach');
+    assert.match(result.message, /can’t reach a 1500 yd zero/);
   });
 
   it('pushes the bullet left in a wind from the right', () => {
     const solution = expectSolved(calculateZeroSolution(createRifleInputs({ windSpeedMph: 10, windClockHour: 3 })));
-    assert.ok(/** @type {any} */ (getSampleAtYards(solution.fieldSamples, 300)).driftM < 0);
+    assert.ok(requirePresent(getSampleAtYards(solution.fieldSamples, 300), 'a sample at 300 yd').driftM < 0);
   });
 
   it('keeps the zero on flat ground and in still air', () => {
