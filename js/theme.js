@@ -7,19 +7,25 @@
  * Wrapped in a block so its names stay out of the global scope.
  */
 {
+  /** @typedef {'light' | 'dark'} Theme */
   const THEMES = Object.freeze({ LIGHT: 'light', DARK: 'dark' });
   const STORAGE_KEY = 'zc.theme';
   const TOGGLE_ID = 'theme-toggle';
   const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+  // What the button offers, keyed by the theme currently shown.
+  const TOGGLE_LABELS = Object.freeze({
+    [THEMES.LIGHT]: { text: '☾ Dark', ariaLabel: 'Switch to dark mode' },
+    [THEMES.DARK]: { text: '☀ Light', ariaLabel: 'Switch to light mode' },
+  });
   const root = document.documentElement;
 
   /**
    * @param {unknown} value
-   * @returns {value is string}
+   * @returns {value is Theme}
    */
   const isTheme = (value) => value === THEMES.LIGHT || value === THEMES.DARK;
 
-  /** @returns {string | null} The saved theme, or null to follow the browser. */
+  /** @returns {Theme | null} The saved theme, or null to follow the browser. */
   const readSavedTheme = () => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -30,7 +36,7 @@
     }
   };
 
-  /** @param {string} theme */
+  /** @param {Theme} theme */
   const saveTheme = (theme) => {
     try {
       localStorage.setItem(STORAGE_KEY, theme);
@@ -39,7 +45,7 @@
     }
   };
 
-  /** @returns {string} The theme currently shown, whether chosen here or by the browser. */
+  /** @returns {Theme} The theme currently shown, whether chosen here or by the browser. */
   const getActiveTheme = () => {
     const chosen = root.dataset.theme;
     if (isTheme(chosen)) return chosen;
@@ -50,9 +56,9 @@
   const labelToggle = () => {
     const button = document.getElementById(TOGGLE_ID);
     if (!button) return;
-    const isDark = getActiveTheme() === THEMES.DARK;
-    button.textContent = isDark ? '☀ Light' : '☾ Dark';
-    button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    const label = TOGGLE_LABELS[getActiveTheme()];
+    button.textContent = label.text;
+    button.setAttribute('aria-label', label.ariaLabel);
   };
 
   const toggleTheme = () => {
