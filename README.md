@@ -18,7 +18,7 @@ The page uses ES modules, which browsers won't load from `file://`, so serve the
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. No build step or dependencies.
+Then open http://localhost:8000. No build step; the page itself has no dependencies.
 
 ## Test
 
