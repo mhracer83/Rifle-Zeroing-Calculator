@@ -201,7 +201,7 @@ th:first-child, td:first-child { text-align: left; font-weight: 600; }
 /* Narrow screens: inputs and results stack in one column. */
 @media (max-width: 880px) {
   .calculator-layout { grid-template-columns: minmax(0, 1fr); }
-  .results { order: -1; position: static; }
+  .results { position: static; }
   .tool-grid { grid-template-columns: minmax(0, 1fr); }
   body { padding-bottom: 72px; }
   .result-dock {

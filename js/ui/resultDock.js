@@ -1,7 +1,7 @@
 // @ts-check
 import { createBold, getButton, getElement } from './dom.js';
 
-// The dock hides once the form is mostly scrolled past, where the result card is near again.
+// The dock hides once the form is mostly scrolled past, where the result card comes into view.
 const FORM_VISIBLE_FRACTION = 0.5;
 const VISIBLE_CLASS = 'is-visible';
 
@@ -19,28 +19,22 @@ export function updateResultDock(checkRangeYards, impactText) {
 }
 
 /**
- * On phones the result card sits above the form; this bar keeps the headline in view
- * while the user scrolls down through the inputs.
+ * On phones the result card sits below the form; this bar shows the headline result
+ * while the user works through the inputs, so each change's effect is visible at once.
  */
 export function setUpResultDock() {
   const dock = getElement('result-dock');
-  const headline = getElement('result-headline');
   const form = getElement('calculator-form');
+  let isHeadlineInView = false;
   const isFormInView = () => form.getBoundingClientRect().bottom > window.innerHeight * FORM_VISIBLE_FRACTION;
+  const updateVisibility = () => dock.classList.toggle(VISIBLE_CLASS, !isHeadlineInView && isFormInView());
 
   const headlineObserver = new IntersectionObserver(([entry]) => {
-    const isHeadlineScrolledAbove = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-    dock.classList.toggle(VISIBLE_CLASS, isHeadlineScrolledAbove && isFormInView());
+    isHeadlineInView = entry.isIntersecting;
+    updateVisibility();
   });
-  headlineObserver.observe(headline);
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!isFormInView()) dock.classList.remove(VISIBLE_CLASS);
-    },
-    { passive: true },
-  );
+  headlineObserver.observe(getElement('result-headline'));
+  window.addEventListener('scroll', updateVisibility, { passive: true });
 
   getButton('result-dock-button').addEventListener('click', () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
